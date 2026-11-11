@@ -1,0 +1,53 @@
+@model ProductVM
+
+<!-- Thẻ sản phẩm dùng lại ở nhiều trang: trang chủ, danh sách, sản phẩm liên quan -->
+<div class="card product-card border-0 h-100">
+    <div class="product-thumb-wrap">
+        <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.Id" class="product-thumb">
+            <img src="@Model.ImageUrl" class="img-primary" alt="@Model.Name" loading="lazy" />
+            @if (Model.Gallery.Count > 1)
+            {
+                <img src="@Model.Gallery[1]" class="img-secondary" alt="@Model.Name" loading="lazy" />
+            }
+
+            @if (!Model.InStock)
+            {
+                <span class="product-badge badge-out">Tạm hết hàng</span>
+            }
+            else if (Model.OldPrice.HasValue && Model.OldPrice.Value > Model.Price)
+            {
+                var discount = (int)Math.Round((1 - Model.Price / Model.OldPrice.Value) * 100);
+                <span class="product-badge badge-sale">-@discount%</span>
+            }
+        </a>
+
+        <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.Id" class="quick-view-btn">
+            Xem chi tiết <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="card-body px-1 pt-3 pb-2 d-flex flex-column">
+        <div class="product-cat">@Model.Category</div>
+        <h5 class="product-title mb-2">
+            <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none">@Model.Name</a>
+        </h5>
+
+        @if (Model.Colors.Count > 0)
+        {
+            <div class="d-flex align-items-center gap-1 mb-2" title="Màu sắc hiện có">
+                @foreach (var color in Model.Colors)
+                {
+                    <span class="swatch-mini" style="background:@color.Hex" title="@color.Name"></span>
+                }
+            </div>
+        }
+
+        <div class="mt-auto d-flex align-items-baseline gap-2 flex-wrap">
+            <span class="price">@Model.PriceText</span>
+            @if (Model.OldPriceText != null)
+            {
+                <span class="old-price">@Model.OldPriceText</span>
+            }
+        </div>
+    </div>
+</div>

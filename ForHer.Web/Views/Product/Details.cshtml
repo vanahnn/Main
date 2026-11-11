@@ -1,0 +1,173 @@
+@model ProductDetailsVM
+@{
+    var p = Model.Product;
+    ViewData["Title"] = p.Name;
+}
+
+<div class="container my-4 my-md-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index">Sản phẩm</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index" asp-route-category="@p.Category">@p.Category</a></li>
+            <li class="breadcrumb-item active">@p.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4 g-lg-5 align-items-start">
+        <div class="col-lg-6">
+            <div class="row g-2 g-md-3 flex-column-reverse flex-md-row">
+                <div class="col-md-2 d-flex flex-md-column gap-2 justify-content-start">
+                    @for (int i = 0; i < p.Gallery.Count; i++)
+                    {
+                        <img src="@p.Gallery[i]" data-full="@p.Gallery[i]" class="thumb @(i == 0 ? "active" : "")" alt="@p.Name - ảnh @(i + 1)" />
+                    }
+                </div>
+                <div class="col-md-10">
+                    <div class="main-image-wrap">
+                        <img id="mainImage" src="@p.ImageUrl" class="main-image w-100" alt="@p.Name" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="detail-cat mb-2">@p.Category</div>
+            <h1 class="detail-title mb-3">@p.Name</h1>
+
+            <div class="d-flex align-items-baseline gap-3 mb-3 flex-wrap">
+                <span class="price price-xl">@p.PriceText</span>
+                @if (p.OldPriceText != null && p.OldPrice.HasValue && p.OldPrice.Value > p.Price)
+                {
+                    var discount = (int)Math.Round((1 - p.Price / p.OldPrice.Value) * 100);
+                    <span class="old-price fs-5">@p.OldPriceText</span>
+                    <span class="badge-discount">-@discount%</span>
+                }
+            </div>
+
+            <div class="stock-status-box mb-4">
+                @if (p.InStock)
+                {
+                    <span class="text-success fw-medium">
+                        <i class="bi bi-check-circle-fill me-1"></i> Còn hàng tại <strong id="detailShowroomName">Showroom Quận 3</strong>
+                    </span>
+                }
+                else
+                {
+                    <span class="text-secondary fw-medium">
+                        <i class="bi bi-x-circle-fill me-1"></i> Tạm hết hàng tại <strong id="detailShowroomName">Showroom Quận 3</strong>
+                    </span>
+                }
+                <span class="text-muted small d-block mt-1">Chất liệu chính: <strong class="text-dark">@p.Material</strong></span>
+            </div>
+
+            <div class="option-group mb-4">
+                <div class="mb-2 d-flex align-items-center gap-2">
+                    <span class="option-label">Màu sắc:</span>
+                    <span class="option-selected fw-semibold text-dark">@(p.Colors.FirstOrDefault()?.Name)</span>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    @for (int i = 0; i < p.Colors.Count; i++)
+                    {
+                        <button type="button" class="option-btn color-btn @(i == 0 ? "active" : "")"
+                                data-value="@p.Colors[i].Name" style="background:@p.Colors[i].Hex" title="@p.Colors[i].Name"></button>
+                    }
+                </div>
+            </div>
+
+            <div class="option-group mb-4">
+                <div class="mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <span class="option-label">Kích cỡ (Size):</span>
+                        <span class="option-selected fw-semibold text-dark ms-1">@(p.Sizes.FirstOrDefault())</span>
+                    </div>
+                    <a href="#" class="size-guide-link" data-bs-toggle="modal" data-bs-target="#sizeGuideModal">
+                        <i class="bi bi-rulers me-1"></i> Bảng quy đổi kích cỡ
+                    </a>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    @for (int i = 0; i < p.Sizes.Count; i++)
+                    {
+                        <button type="button" class="option-btn size-btn @(i == 0 ? "active" : "")" data-value="@p.Sizes[i]">@p.Sizes[i]</button>
+                    }
+                </div>
+            </div>
+
+            <div class="d-flex align-items-stretch gap-3 mb-4">
+                <div class="qty-box">
+                    <button class="qty-btn" type="button" id="qtyMinus" aria-label="Giảm số lượng"><i class="bi bi-dash"></i></button>
+                    <input type="text" id="qtyInput" class="qty-input" value="1" readonly />
+                    <button class="qty-btn" type="button" id="qtyPlus" aria-label="Tăng số lượng"><i class="bi bi-plus"></i></button>
+                </div>
+                <button type="button" id="addToCart" class="btn btn-brand-pill flex-grow-1 justify-content-center" disabled="@(!p.InStock)">
+                    <i class="bi bi-bag-plus me-2"></i> @(p.InStock ? "Thêm vào giỏ hàng" : "Tạm hết hàng")
+                </button>
+            </div>
+
+            <div class="detail-perks">
+                <div><i class="bi bi-truck text-brand me-2"></i> Miễn phí giao hàng toàn quốc cho đơn từ 500.000 ₫</div>
+                <div><i class="bi bi-arrow-repeat text-brand me-2"></i> Hỗ trợ đổi size tận nơi trong vòng 7 ngày</div>
+                <div><i class="bi bi-credit-card text-brand me-2"></i> Thanh toán khi nhận hàng (COD) hoặc qua Ví MoMo</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 pt-3">
+        <ul class="nav nav-underline detail-tabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabDesc" type="button">Mô tả thiết kế</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCare" type="button">Chất liệu &amp; Bảo quản</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabPolicy" type="button">Chính sách đổi trả &amp; Giao hàng</button></li>
+        </ul>
+        <div class="tab-content detail-tab-body">
+            <div class="tab-pane fade show active" id="tabDesc">
+                <p class="mb-0">@p.Description</p>
+            </div>
+            <div class="tab-pane fade" id="tabCare">
+                <p class="mb-2"><strong>Chất liệu:</strong> @p.Material cao cấp, thân thiện với làn da và giữ phom dáng chuẩn.</p>
+                <p class="mb-0"><strong>Hướng dẫn bảo quản:</strong> Giặt tay nhẹ nhàng với nước mát dưới 30°C, không dùng chất tẩy mạnh, ủi hơi nước ở nhiệt độ thấp.</p>
+            </div>
+            <div class="tab-pane fade" id="tabPolicy">
+                <p class="mb-2">Miễn phí giao hàng cho đơn từ <strong>500.000 ₫</strong> (giao nhanh nội thành TP.HCM trong 24h).</p>
+                <p class="mb-0">Hỗ trợ đổi size hoặc đổi mẫu trong 7 ngày kể từ ngày nhận hàng (sản phẩm còn nguyên tem mác, chưa qua sử dụng).</p>
+            </div>
+        </div>
+    </div>
+
+    <section class="mt-5 pt-4">
+        <div class="text-center mb-4">
+            <span class="section-eyebrow">GỢI Ý PHỐI ĐỒ</span>
+            <h2 class="section-title">Có thể nàng cũng thích</h2>
+        </div>
+        <div class="row g-3 g-md-4">
+            @foreach (var r in Model.Related)
+            {
+                <div class="col-6 col-md-3"><partial name="_ProductCard" model="r" /></div>
+            }
+        </div>
+    </section>
+</div>
+
+<div class="modal fade" id="sizeGuideModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
+                <h5 class="modal-title font-serif fw-bold fs-4">Bảng quy đổi kích cỡ (cm)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <table class="table table-bordered text-center align-middle mb-3">
+                    <thead class="table-light">
+                        <tr><th>Size</th><th>Vòng ngực</th><th>Vòng eo</th><th>Vòng mông</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="fw-bold">S</td><td>80 – 84</td><td>62 – 66</td><td>88 – 92</td></tr>
+                        <tr><td class="fw-bold">M</td><td>84 – 88</td><td>66 – 70</td><td>92 – 96</td></tr>
+                        <tr><td class="fw-bold">L</td><td>88 – 92</td><td>70 – 74</td><td>96 – 100</td></tr>
+                        <tr><td class="fw-bold">XL</td><td>92 – 96</td><td>74 – 78</td><td>100 – 104</td></tr>
+                    </tbody>
+                </table>
+                <div class="small text-muted"><i class="bi bi-info-circle me-1"></i> Số đo mang tính tham khảo, sai số thực tế khoảng 1–2 cm tùy chất liệu vải.</div>
+            </div>
+        </div>
+    </div>
+</div>

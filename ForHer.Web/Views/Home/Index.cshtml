@@ -1,0 +1,165 @@
+﻿@model HomeVM
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<!-- ========== 1. BANNER CHÍNH (Editorial Hero Slider) ========== -->
+<div id="heroCarousel" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-interval="5500">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+    </div>
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="/images/banner-1.png" class="d-block w-100 hero-img" alt="Bộ sưu tập mới" />
+            <div class="hero-overlay"></div>
+            <div class="carousel-caption hero-caption-wrap">
+                <div class="container">
+                    <div class="hero-content text-start">
+                        <span class="hero-eyebrow">NEW ARRIVALS 2026</span>
+                        <h1 class="hero-title">Vẻ Đẹp Thanh Lịch<br />Cho Mọi Khoảnh Khắc</h1>
+                        <p class="hero-sub">Thiết kế tinh tế, chất liệu lụa và voan cao cấp tôn trọn nét nữ tính hiện đại.</p>
+                        <a asp-controller="Product" asp-action="Index" class="btn btn-brand-pill">
+                            Khám phá ngay <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="/images/banner-2.png" class="d-block w-100 hero-img" alt="Áo dài cách tân" />
+            <div class="hero-overlay"></div>
+            <div class="carousel-caption hero-caption-wrap">
+                <div class="container">
+                    <div class="hero-content text-start">
+                        <span class="hero-eyebrow">HERITAGE COLLECTION</span>
+                        <h2 class="hero-title">Áo Dài Cách Tân<br />Dịu Dàng &amp; Đương Đại</h2>
+                        <p class="hero-sub">Hòa quyện giữa phom dáng truyền thống và đường nét tối giản thời thượng.</p>
+                        <a asp-controller="Product" asp-action="Index" asp-route-category="Áo dài" class="btn btn-brand-pill">
+                            Xem bộ sưu tập Áo dài <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="/images/banner-3.png" class="d-block w-100 hero-img" alt="Ưu đãi giao hàng" />
+            <div class="hero-overlay"></div>
+            <div class="carousel-caption hero-caption-wrap">
+                <div class="container">
+                    <div class="hero-content text-start">
+                        <span class="hero-eyebrow">ĐẶC QUYỀN MUA SẮM</span>
+                        <h2 class="hero-title">Miễn Phí Giao Hàng<br />Đơn Từ 500.000 ₫</h2>
+                        <p class="hero-sub">Kiểm tra tồn kho trực tiếp tại Showroom Quận 3 &amp; Quận 6, thanh toán COD hoặc MoMo tiện lợi.</p>
+                        <a asp-controller="Product" asp-action="Index" class="btn btn-brand-pill">
+                            Mua sắm ngay <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Slide trước">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Slide sau">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<!-- ========== 2. DANH MỤC NỔI BẬT ========== -->
+<section class="container section-block">
+    <div class="section-header text-center">
+        <span class="section-eyebrow">DANH MỤC NỔI BẬT</span>
+        <h2 class="section-title">Khám phá phong cách của riêng nàng</h2>
+    </div>
+    <div class="row g-3 g-md-4">
+        @foreach (var c in Model.Categories)
+        {
+            <div class="col-6 col-md-3">
+                <a asp-controller="Product" asp-action="Index" asp-route-category="@c.Name" class="category-tile">
+                    <img src="@c.ImageUrl" alt="@c.Name" loading="lazy" />
+                    <div class="category-overlay">
+                        <span class="category-name">@c.Name</span>
+                        <span class="category-cta">Khám phá <i class="bi bi-arrow-right"></i></span>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ========== 3. SẢN PHẨM MỚI ========== -->
+<section class="container section-block">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+        <div>
+            <span class="section-eyebrow">NEW IN</span>
+            <h2 class="section-title text-start mb-0">Thiết kế mới nhất</h2>
+        </div>
+        <a asp-controller="Product" asp-action="Index" class="view-all-link">
+            Xem tất cả sản phẩm <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-3 g-md-4">
+        @foreach (var p in Model.NewProducts)
+        {
+            <div class="col-6 col-md-3"><partial name="_ProductCard" model="p" /></div>
+        }
+    </div>
+</section>
+
+<!-- ========== 4. SẢN PHẨM BÁN CHẠY (Nền kem ấm xen kẽ) ========== -->
+<section class="bg-cream py-5 mt-5">
+    <div class="container py-2">
+        <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+            <div>
+                <span class="section-eyebrow">BEST SELLERS</span>
+                <h2 class="section-title text-start mb-0">Được nàng yêu thích nhất</h2>
+            </div>
+            <a asp-controller="Product" asp-action="Index" class="view-all-link">
+                Xem toàn bộ <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-3 g-md-4">
+            @foreach (var p in Model.BestSellers)
+            {
+                <div class="col-6 col-md-3"><partial name="_ProductCard" model="p" /></div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ========== 5. DẢI CAM KẾT & DỊCH VỤ ========== -->
+<section class="container section-block">
+    <div class="row g-3 g-md-4">
+        <div class="col-6 col-lg-3">
+            <div class="commit-card h-100">
+                <div class="commit-icon"><i class="bi bi-truck"></i></div>
+                <h6>Miễn phí giao hàng</h6>
+                <p>Áp dụng cho mọi đơn hàng từ 500.000 ₫ trên toàn quốc.</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="commit-card h-100">
+                <div class="commit-icon"><i class="bi bi-arrow-repeat"></i></div>
+                <h6>Đổi trả linh hoạt</h6>
+                <p>Hỗ trợ đổi size, đổi mẫu dễ dàng trong vòng 7 ngày.</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="commit-card h-100">
+                <div class="commit-icon"><i class="bi bi-shop"></i></div>
+                <h6>2 Showroom TP.HCM</h6>
+                <p>Xem tồn kho chuẩn xác tại chi nhánh Quận 3 và Quận 6.</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="commit-card h-100">
+                <div class="commit-icon"><i class="bi bi-shield-check"></i></div>
+                <h6>Thanh toán an toàn</h6>
+                <p>Linh hoạt trả tiền mặt (COD) hoặc quét QR Ví MoMo.</p>
+            </div>
+        </div>
+    </div>
+</section>
