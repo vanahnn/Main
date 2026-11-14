@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+    string orderCode = ViewBag.OrderCode as string ?? "FH-2026-SUCCESS";
+}
+
+<div class="confirmation-page py-5">
+    <div class="container" style="max-width: 780px;">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center bg-white">
+            <!-- Icon thành công -->
+            <div class="success-icon-wrapper mx-auto mb-3 d-flex align-items-center justify-content-center bg-success-subtle text-success rounded-circle" style="width: 80px; height: 80px;">
+                <i class="bi bi-check-lg" style="font-size: 2.8rem;"></i>
+            </div>
+
+            <span class="badge bg-success-subtle text-success fw-bold px-3 py-2 rounded-pill mx-auto mb-2 small">
+                ĐẶT HÀNG THÀNH CÔNG
+            </span>
+
+            <h1 class="font-serif fs-2 text-dark mb-2">Cảm ơn quý khách đã mua sắm tại For Her!</h1>
+            <p class="text-muted small mb-4">
+                Đơn hàng của bạn đã được tiếp nhận và đang được chuyển đến bộ phận đóng gói. Nhân viên CSKH sẽ sớm liên hệ xác nhận.
+            </p>
+
+            <!-- Khối thông tin mã đơn hàng -->
+            <div class="order-code-box bg-light border rounded-3 p-3 mb-4 mx-auto w-100" style="max-width: 520px;">
+                <div class="small text-muted text-uppercase mb-1">Mã đơn hàng của bạn</div>
+                <div class="fs-3 fw-bold text-brand font-monospace">@orderCode</div>
+                <div class="small text-muted mt-1">
+                    <i class="bi bi-clock me-1"></i> Thời gian: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+                </div>
+            </div>
+
+            <!-- Bảng tóm tắt thông tin giao nhận -->
+            <div class="text-start border rounded-3 p-4 mb-4 bg-white">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                    <i class="bi bi-receipt text-brand me-2"></i> Chi tiết đơn hàng
+                </h6>
+
+                <div class="row g-2 small text-muted">
+                    <div class="col-sm-4 fw-semibold text-dark">Người nhận hàng:</div>
+                    <div class="col-sm-8 text-dark">@ViewBag.FullName</div>
+
+                    <div class="col-sm-4 fw-semibold text-dark">Số điện thoại:</div>
+                    <div class="col-sm-8 text-dark">@ViewBag.Phone</div>
+
+                    <div class="col-sm-4 fw-semibold text-dark">Địa chỉ nhận hàng:</div>
+                    <div class="col-sm-8 text-dark">@ViewBag.Address</div>
+
+                    <div class="col-sm-4 fw-semibold text-dark">Phương thức thanh toán:</div>
+                    <div class="col-sm-8 text-dark">@ViewBag.PaymentMethod</div>
+
+                    <div class="col-sm-4 fw-semibold text-dark">Tổng thanh toán:</div>
+                    <div class="col-sm-8 fw-bold text-brand fs-6">@ViewBag.TotalAmount</div>
+
+                    <div class="col-sm-4 fw-semibold text-dark">Trạng thái xử lý:</div>
+                    <div class="col-sm-8">
+                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i> Chờ xác nhận</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Các nút hành động -->
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                    <i class="bi bi-house me-2"></i> Về trang chủ
+                </a>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-brand rounded-pill px-4 py-2 shadow-sm">
+                    <i class="bi bi-bag me-2"></i> Tiếp tục mua sắm
+                </a>
+            </div>
+
+            <!-- Hotline hỗ trợ -->
+            <div class="mt-4 pt-3 border-top small text-muted">
+                Cần hỗ trợ đơn hàng gấp? Liên hệ ngay Hotline: <strong class="text-brand">1900 6868</strong> (8:30 - 21:30 hàng ngày).
+            </div>
+        </div>
+    </div>
+</div>

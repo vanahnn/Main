@@ -1,3 +1,5 @@
+@inject ForHer.Web.Services.ICartService CartService
+
 <!-- Dải thông báo trên cùng -->
 <div class="topbar py-2">
     <div class="container d-flex justify-content-center align-items-center gap-3 flex-wrap text-center">
@@ -41,10 +43,10 @@
                 <span class="d-none d-md-inline">Đăng nhập</span>
             </a>
 
-            <a class="header-action header-cart text-decoration-none" href="#" title="Giỏ hàng">
+            <a class="header-action header-cart text-decoration-none" asp-controller="Cart" asp-action="Index" title="Giỏ hàng">
                 <i class="bi bi-bag"></i>
                 <span class="d-none d-md-inline">Giỏ hàng</span>
-                <span class="cart-count">0</span>
+                <span class="cart-count">@CartService.GetCartCount()</span>
             </a>
         </div>
     </div>

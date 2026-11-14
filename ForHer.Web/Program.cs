@@ -7,6 +7,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
+
+// Cấu hình Session cho Giỏ hàng (Cart)
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(4);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 // Đăng ký DbContext với SQL Server
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -20,15 +30,21 @@ builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+builder.Services.AddScoped<ICartService, CartService>();
 
 var app = builder.Build();
 
-// Áp dụng migration và nạp dữ liệu mẫu khi khởi động
-using (var scope = app.Services.CreateScope())
+// Áp dụng migration và nạp dữ liệu mẫu khi khởi động (bọc try-catch an toàn)
+try
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     db.Database.Migrate();
     await DbSeeder.SeedAsync(db);
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"[Database Notice] Không thể tự động migrate: {ex.Message}");
 }
 
 // Configure the HTTP request pipeline.
@@ -42,6 +58,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseSession();
 app.UseAuthorization();
 
 app.MapStaticAssets();

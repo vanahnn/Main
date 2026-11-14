@@ -32,6 +32,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // 3) Chọn màu / size ở trang chi tiết: sáng viền và cập nhật tên đã chọn
+    var sizeInput = document.getElementById('selectedSizeInput');
+    var colorInput = document.getElementById('selectedColorInput');
+
     document.querySelectorAll('.option-group').forEach(function (group) {
         var buttons = group.querySelectorAll('.option-btn');
         var output = group.querySelector('.option-selected');
@@ -39,7 +42,15 @@ document.addEventListener('DOMContentLoaded', function () {
             btn.addEventListener('click', function () {
                 buttons.forEach(function (b) { b.classList.remove('active'); });
                 btn.classList.add('active');
-                if (output) { output.textContent = btn.getAttribute('data-value'); }
+                var val = btn.getAttribute('data-value');
+                if (output) { output.textContent = val; }
+
+                if (btn.classList.contains('size-btn') && sizeInput) {
+                    sizeInput.value = val;
+                }
+                if (btn.classList.contains('color-btn') && colorInput) {
+                    colorInput.value = val;
+                }
             });
         });
     });
@@ -66,11 +77,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 6) Nút thêm vào giỏ: tuần này chỉ hiển thị thông báo giao diện
-    var addBtn = document.getElementById('addToCart');
-    if (addBtn) {
-        addBtn.addEventListener('click', function () {
-            alert('Chức năng giỏ hàng sẽ được kết nối CSDL và Session ở các tuần sau.');
-        });
-    }
+    // 6) Nút thêm vào giỏ: submit form đến Cart/Add trực tiếp
+    // (Đã được xử lý bởi thẻ <form> trong Details.cshtml)
 });

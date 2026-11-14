@@ -1,0 +1,253 @@
+@model ForHer.Web.Models.ViewModels.CheckoutVM
+@{
+    ViewData["Title"] = "Thanh toán & Đặt hàng";
+}
+
+<div class="checkout-page py-4 py-md-5">
+    <div class="container-custom">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb bg-transparent p-0 small">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Cart" asp-action="Index" class="text-decoration-none text-muted">Giỏ hàng</a></li>
+                <li class="breadcrumb-item active text-brand fw-semibold" aria-current="page">Thanh toán</li>
+            </ol>
+        </nav>
+
+        <h1 class="font-serif fs-2 mb-2 text-dark">Thanh toán đơn hàng</h1>
+        <p class="text-muted small mb-4">Vui lòng kiểm tra lại thông tin nhận hàng và phương thức thanh toán</p>
+
+        <form asp-controller="Orders" asp-action="Checkout" method="post" id="checkoutForm">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-4">
+                <!-- Cột trái: Thông tin nhận hàng & Thanh toán -->
+                <div class="col-lg-7">
+                    <!-- Khối 1: Thông tin người nhận -->
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-brand rounded-circle p-2 text-white"><i class="bi bi-person fs-6"></i></span>
+                            <h5 class="fw-bold text-dark mb-0">1. Thông tin người nhận</h5>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                <input asp-for="FullName" class="form-control rounded-3 py-2" placeholder="Ví dụ: Nguyễn Thị Mai" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Phone" class="form-label small fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                                <input asp-for="Phone" class="form-control rounded-3 py-2" placeholder="Ví dụ: 0901234567" />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Email" class="form-label small fw-semibold">Email nhận thông báo (tùy chọn)</label>
+                                <input asp-for="Email" class="form-control rounded-3 py-2" placeholder="Ví dụ: ban@gmail.com" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Khối 2: Hình thức nhận hàng -->
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-brand rounded-circle p-2 text-white"><i class="bi bi-truck fs-6"></i></span>
+                            <h5 class="fw-bold text-dark mb-0">2. Hình thức nhận hàng</h5>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <div class="form-check custom-radio-box p-3 border rounded-3 h-100">
+                                    <input class="form-check-input ms-0 me-2" type="radio" asp-for="DeliveryType" value="GiaoHang" id="radioGiaoHang" checked />
+                                    <label class="form-check-label fw-semibold" for="radioGiaoHang">
+                                        <i class="bi bi-house-door text-brand me-1"></i> Giao tận nơi
+                                        <div class="small text-muted fw-normal mt-1">Giao hàng nhanh 2-3 ngày toàn quốc</div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="form-check custom-radio-box p-3 border rounded-3 h-100">
+                                    <input class="form-check-input ms-0 me-2" type="radio" asp-for="DeliveryType" value="NhanTaiShowroom" id="radioShowroom" />
+                                    <label class="form-check-label fw-semibold" for="radioShowroom">
+                                        <i class="bi bi-shop text-brand me-1"></i> Nhận tại Showroom
+                                        <div class="small text-muted fw-normal mt-1">Đến thử đồ &amp; nhận hàng tại cửa hàng</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Khu vực nhập địa chỉ giao tận nơi -->
+                        <div id="sectionGiaoHang">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label asp-for="Address" class="form-label small fw-semibold">Địa chỉ cụ thể (Số nhà, tên đường, phường/xã) <span class="text-danger">*</span></label>
+                                    <input asp-for="Address" class="form-control rounded-3 py-2" placeholder="Ví dụ: 123 Lê Lợi, Phường Bến Nghé" />
+                                    <span asp-validation-for="Address" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="City" class="form-label small fw-semibold">Tỉnh / Thành phố</label>
+                                    <select asp-for="City" class="form-select rounded-3 py-2">
+                                        <option value="TP. Hồ Chí Minh" selected>TP. Hồ Chí Minh</option>
+                                        <option value="Hà Nội">Hà Nội</option>
+                                        <option value="Đà Nẵng">Đà Nẵng</option>
+                                        <option value="Cần Thơ">Cần Thơ</option>
+                                        <option value="Bình Dương">Bình Dương</option>
+                                        <option value="Đồng Nai">Đồng Nai</option>
+                                        <option value="Khác">Tỉnh thành khác</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="District" class="form-label small fw-semibold">Quận / Huyện</label>
+                                    <input asp-for="District" class="form-control rounded-3 py-2" placeholder="Ví dụ: Quận 1, Quận 3, Thủ Đức..." />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Khu vực chọn showroom nhận hàng -->
+                        <div id="sectionShowroom" style="display: none;">
+                            <label asp-for="SelectedShowroom" class="form-label small fw-semibold">Chọn Showroom nhận hàng</label>
+                            <select asp-for="SelectedShowroom" class="form-select rounded-3 py-2">
+                                <option value="Showroom Quận 3 (68 Nguyễn Đình Chiểu, P. Đa Kao, Q.3, TP.HCM)" selected>Showroom Quận 3 (68 Nguyễn Đình Chiểu, P. Đa Kao, Q.3)</option>
+                                <option value="Showroom Quận 6 (142 Hậu Giang, Phường 6, Q.6, TP.HCM)">Showroom Quận 6 (142 Hậu Giang, Phường 6, Q.6)</option>
+                            </select>
+                            <div class="small text-muted mt-2">
+                                <i class="bi bi-info-circle me-1"></i> Nhân viên sẽ chuẩn bị sẵn hàng tại showroom để quý khách đến thử trực tiếp.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Khối 3: Phương thức thanh toán & Ghi chú -->
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-brand rounded-circle p-2 text-white"><i class="bi bi-credit-card fs-6"></i></span>
+                            <h5 class="fw-bold text-dark mb-0">3. Phương thức thanh toán</h5>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            <div class="form-check p-3 border rounded-3">
+                                <input class="form-check-input ms-0 me-2" type="radio" asp-for="PaymentMethod" value="COD" id="payCOD" checked />
+                                <label class="form-check-label fw-semibold" for="payCOD">
+                                    <i class="bi bi-cash-stack text-success me-1"></i> Thanh toán khi nhận hàng (COD)
+                                    <div class="small text-muted fw-normal mt-1">Quý khách được kiểm tra hàng trước khi thanh toán cho shipper</div>
+                                </label>
+                            </div>
+
+                            <div class="form-check p-3 border rounded-3">
+                                <input class="form-check-input ms-0 me-2" type="radio" asp-for="PaymentMethod" value="ChuyenKhoan" id="payBank" />
+                                <label class="form-check-label fw-semibold" for="payBank">
+                                    <i class="bi bi-qr-code-scan text-primary me-1"></i> Chuyển khoản ngân hàng (Quét mã VietQR)
+                                    <div class="small text-muted fw-normal mt-1">Hệ thống sẽ cung cấp mã QR chuyển khoản tự động sau khi đặt hàng</div>
+                                </label>
+                            </div>
+
+                            <div class="form-check p-3 border rounded-3">
+                                <input class="form-check-input ms-0 me-2" type="radio" asp-for="PaymentMethod" value="MoMo" id="payMomo" />
+                                <label class="form-check-label fw-semibold" for="payMomo">
+                                    <i class="bi bi-wallet2 text-danger me-1"></i> Ví điện tử MoMo
+                                    <div class="small text-muted fw-normal mt-1">Thanh toán bảo mật tức thì qua ứng dụng MoMo</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="Notes" class="form-label small fw-semibold">Ghi chú cho đơn hàng (tùy chọn)</label>
+                            <textarea asp-for="Notes" class="form-control rounded-3" rows="2" placeholder="Ví dụ: Giao vào giờ hành chính, gọi trước khi đến..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Xem lại giỏ hàng & Tổng tiền -->
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 20px;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-dark mb-0">Đơn hàng (@Model.Cart.TotalQuantity món)</h5>
+                            <a asp-controller="Cart" asp-action="Index" class="small text-brand text-decoration-none">Sửa giỏ hàng</a>
+                        </div>
+
+                        <!-- Danh sách món hàng tóm tắt -->
+                        <div class="checkout-items-list mb-3 pe-1" style="max-height: 280px; overflow-y: auto;">
+                            @foreach (var item in Model.Cart.Items)
+                            {
+                                <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+                                    <img src="@item.ImageUrl" alt="@item.ProductName" class="checkout-thumb rounded-2 flex-shrink-0" onerror="this.src='/images/product-1.png';" />
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold small text-dark line-clamp-1">@item.ProductName</div>
+                                        <div class="small text-muted">
+                                            Size @item.Size | @item.ColorName | x@(item.Quantity)
+                                        </div>
+                                    </div>
+                                    <div class="text-end fw-semibold small text-dark">
+                                        @item.LineTotal.ToString("N0") ₫
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-between py-2 text-muted small">
+                            <span>Tạm tính tiền hàng:</span>
+                            <span class="text-dark fw-semibold">@Model.Cart.SubTotal.ToString("N0") ₫</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between py-2 text-muted small border-bottom pb-3">
+                            <span>Phí giao hàng:</span>
+                            @if (Model.Cart.ShippingFee == 0)
+                            {
+                                <span class="badge bg-success-subtle text-success fw-bold">MIỄN PHÍ</span>
+                            }
+                            else
+                            {
+                                <span class="text-dark fw-semibold">@Model.Cart.ShippingFee.ToString("N0") ₫</span>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-baseline py-3 my-1">
+                            <span class="fw-bold fs-6 text-dark">Tổng cộng:</span>
+                            <span class="fw-bold fs-3 text-brand">@Model.Cart.GrandTotal.ToString("N0") ₫</span>
+                        </div>
+
+                        <!-- Nút hoàn tất đặt hàng -->
+                        <button type="submit" class="btn btn-brand w-100 py-3 rounded-pill fw-bold shadow-sm fs-6 mt-2">
+                            <i class="bi bi-bag-check-fill me-2"></i> XÁC NHẬN ĐẶT HÀNG
+                        </button>
+
+                        <div class="text-center small text-muted mt-3">
+                            <i class="bi bi-lock-fill text-muted me-1"></i> Thông tin của quý khách được bảo mật tuyệt đối 100%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .checkout-thumb { width: 48px; height: 60px; object-fit: cover; }
+    .custom-radio-box { cursor: pointer; transition: all 0.2s ease; }
+    .custom-radio-box:hover { border-color: #6D214F !important; background-color: #FAF5F8; }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const radioGiaoHang = document.getElementById("radioGiaoHang");
+        const radioShowroom = document.getElementById("radioShowroom");
+        const sectionGiaoHang = document.getElementById("sectionGiaoHang");
+        const sectionShowroom = document.getElementById("sectionShowroom");
+
+        function toggleDelivery() {
+            if (radioShowroom.checked) {
+                sectionGiaoHang.style.display = "none";
+                sectionShowroom.style.display = "block";
+            } else {
+                sectionGiaoHang.style.display = "block";
+                sectionShowroom.style.display = "none";
+            }
+        }
+
+        radioGiaoHang.addEventListener("change", toggleDelivery);
+        radioShowroom.addEventListener("change", toggleDelivery);
+    });
+</script>
