@@ -1,0 +1,64 @@
+@model List<ForHer.Web.Models.Category>
+@{
+    ViewData["Title"] = "Quản lý danh mục";
+    var counts = ViewBag.ProductCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted">Tổng: <strong>@Model.Count</strong> danh mục</span>
+    <a class="btn btn-success" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Thêm danh mục</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Mã</th>
+                    <th>Tên danh mục</th>
+                    <th>Slug</th>
+                    <th class="text-center">Thứ tự</th>
+                    <th class="text-center">Sản phẩm</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-end" style="width:130px;">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Chưa có danh mục nào.</td></tr>
+                }
+                @foreach (var c in Model)
+                {
+                    var count = counts.ContainsKey(c.Id) ? counts[c.Id] : 0;
+                    <tr>
+                        <td><img class="thumb-sm" src="@(string.IsNullOrEmpty(c.ImageUrl) ? "/images/cat-1.png" : c.ImageUrl)" alt="@c.Name" /></td>
+                        <td><code>@c.Code</code></td>
+                        <td>@c.Name</td>
+                        <td class="text-muted small">@c.Slug</td>
+                        <td class="text-center">@c.DisplayOrder</td>
+                        <td class="text-center">
+                            <a class="badge text-decoration-none bg-primary-subtle text-primary-emphasis"
+                               asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Id">@count</a>
+                        </td>
+                        <td class="text-center">
+                            @if (c.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success">Kích hoạt</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary">Đang ẩn</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@c.Id" title="Sửa"><i class="bi bi-pencil"></i></a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@c.Id" title="Xóa"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

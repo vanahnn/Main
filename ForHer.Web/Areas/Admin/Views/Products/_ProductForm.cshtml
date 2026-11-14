@@ -1,0 +1,203 @@
+@model ForHer.Web.Areas.Admin.Models.ProductFormVM
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 @(ViewData.ModelState[""]?.Errors.Count > 0 ? "" : "d-none")"></div>
+
+<input type="hidden" asp-for="Id" />
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">Thông tin cơ bản</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Sku" class="form-label"></label>
+                <input asp-for="Sku" class="form-control" placeholder="VD: SP0009" />
+                <span asp-validation-for="Sku" class="text-danger small"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="CategoryId" class="form-label"></label>
+                <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                    <option value="">-- Chọn danh mục --</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Slug" class="form-label"></label>
+                <input asp-for="Slug" class="form-control" placeholder="Bỏ trống để tự sinh từ tên sản phẩm" />
+                <span asp-validation-for="Slug" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Price" class="form-label"></label>
+                <input asp-for="Price" type="number" step="1000" min="0" class="form-control" />
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="OldPrice" class="form-label"></label>
+                <input asp-for="OldPrice" type="number" step="1000" min="0" class="form-control" />
+                <span asp-validation-for="OldPrice" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Material" class="form-label"></label>
+                <input asp-for="Material" class="form-control" />
+                <span asp-validation-for="Material" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label asp-for="StockQ3" class="form-label"></label>
+                        <input asp-for="StockQ3" type="number" min="0" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="StockQ6" class="form-label"></label>
+                        <input asp-for="StockQ6" type="number" min="0" class="form-control" />
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end gap-4 flex-wrap">
+                        <div class="form-check">
+                            <input asp-for="InStock" class="form-check-input" />
+                            <label asp-for="InStock" class="form-check-label"></label>
+                        </div>
+                        <div class="form-check">
+                            <input asp-for="IsFeatured" class="form-check-input" />
+                            <label asp-for="IsFeatured" class="form-check-label"></label>
+                        </div>
+                        <div class="form-check">
+                            <input asp-for="IsNewArrival" class="form-check-input" />
+                            <label asp-for="IsNewArrival" class="form-check-label"></label>
+                        </div>
+                        <div class="form-check">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">Hình ảnh</div>
+    <div class="card-body">
+        @if (Model.ExistingImages.Count > 0)
+        {
+            <div class="mb-3">
+                <div class="text-muted small mb-2">Ảnh hiện có (tích "Xóa" để gỡ ảnh):</div>
+                <div class="d-flex flex-wrap gap-3">
+                    @foreach (var img in Model.ExistingImages)
+                    {
+                        <div class="existing-image text-center">
+                            <img src="@img.ImageUrl" alt="Ảnh sản phẩm" />
+                            <div class="form-check justify-content-center mt-1">
+                                <input class="form-check-input" type="checkbox" name="RemoveImageIds" value="@img.Id" id="remove_@img.Id" />
+                                <label class="form-check-label small" for="remove_@img.Id">Xóa</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        <label class="form-label">Tải ảnh mới (có thể chọn nhiều, tối đa 5MB/ảnh)</label>
+        <input type="file" name="ImageFiles" multiple accept=".jpg,.jpeg,.png,.gif,.webp" class="form-control" />
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Biến thể (Size &amp; Màu)</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="addVariantBtn"><i class="bi bi-plus-lg me-1"></i>Thêm dòng</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0" id="variantTable">
+            <thead class="table-light">
+                <tr>
+                    <th style="min-width:160px;">SKU biến thể</th>
+                    <th style="min-width:90px;">Size</th>
+                    <th style="min-width:140px;">Tên màu</th>
+                    <th style="width:70px;">Mã màu</th>
+                    <th style="min-width:110px;">Giá +/-</th>
+                    <th style="min-width:80px;">Tồn Q3</th>
+                    <th style="min-width:80px;">Tồn Q6</th>
+                    <th class="text-center" style="width:70px;">Kích hoạt</th>
+                    <th style="width:50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.Variants.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            <input type="hidden" name="Variants.Index" value="@i" />
+                            <input type="hidden" name="Variants[@i].Id" value="@Model.Variants[i].Id" />
+                            <input name="Variants[@i].VariantSku" value="@Model.Variants[i].VariantSku" class="form-control form-control-sm" placeholder="VD: SP0009-M-1" />
+                        </td>
+                        <td><input name="Variants[@i].Size" value="@Model.Variants[i].Size" class="form-control form-control-sm" /></td>
+                        <td><input name="Variants[@i].ColorName" value="@Model.Variants[i].ColorName" class="form-control form-control-sm" /></td>
+                        <td><input name="Variants[@i].ColorHex" type="color" value="@Model.Variants[i].ColorHex" class="form-control form-control-sm form-control-color" /></td>
+                        <td><input name="Variants[@i].PriceAdjustment" type="number" step="1000" value="@Model.Variants[i].PriceAdjustment" class="form-control form-control-sm" /></td>
+                        <td><input name="Variants[@i].StockQ3" type="number" min="0" value="@Model.Variants[i].StockQ3" class="form-control form-control-sm" /></td>
+                        <td><input name="Variants[@i].StockQ6" type="number" min="0" value="@Model.Variants[i].StockQ6" class="form-control form-control-sm" /></td>
+                        <td class="text-center">
+                            <input type="checkbox" name="Variants[@i].IsActive" value="true" class="form-check-input" checked="@Model.Variants[i].IsActive" />
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-variant"><i class="bi bi-x-lg"></i></button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<template id="variantRowTemplate">
+    <tr>
+        <td>
+            <input type="hidden" name="Variants.Index" value="__INDEX__" />
+            <input type="hidden" name="Variants[__INDEX__].Id" value="0" />
+            <input name="Variants[__INDEX__].VariantSku" value="" class="form-control form-control-sm" placeholder="VD: SP0009-M-1" />
+        </td>
+        <td><input name="Variants[__INDEX__].Size" value="M" class="form-control form-control-sm" /></td>
+        <td><input name="Variants[__INDEX__].ColorName" value="Hồng pastel" class="form-control form-control-sm" /></td>
+        <td><input name="Variants[__INDEX__].ColorHex" type="color" value="#F3A6B2" class="form-control form-control-sm form-control-color" /></td>
+        <td><input name="Variants[__INDEX__].PriceAdjustment" type="number" step="1000" value="0" class="form-control form-control-sm" /></td>
+        <td><input name="Variants[__INDEX__].StockQ3" type="number" min="0" value="0" class="form-control form-control-sm" /></td>
+        <td><input name="Variants[__INDEX__].StockQ6" type="number" min="0" value="0" class="form-control form-control-sm" /></td>
+        <td class="text-center"><input type="checkbox" name="Variants[__INDEX__].IsActive" value="true" class="form-check-input" checked /></td>
+        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger remove-variant"><i class="bi bi-x-lg"></i></button></td>
+    </tr>
+</template>
+
+<script>
+    (function () {
+        var tbody = document.querySelector('#variantTable tbody');
+        var template = document.getElementById('variantRowTemplate');
+        var addBtn = document.getElementById('addVariantBtn');
+        var nextIndex = tbody.querySelectorAll('tr').length;
+
+        function addRow() {
+            var html = template.innerHTML.replace(/__INDEX__/g, nextIndex++);
+            var temp = document.createElement('tbody');
+            temp.innerHTML = html.trim();
+            if (temp.firstElementChild) tbody.appendChild(temp.firstElementChild);
+        }
+
+        addBtn?.addEventListener('click', addRow);
+        tbody?.addEventListener('click', function (e) {
+            var btn = e.target.closest('.remove-variant');
+            if (btn) btn.closest('tr').remove();
+        });
+    })();
+</script>

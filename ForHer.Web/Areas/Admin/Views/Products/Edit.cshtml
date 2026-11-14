@@ -1,0 +1,18 @@
+@model ForHer.Web.Areas.Admin.Models.ProductFormVM
+@{
+    ViewData["Title"] = "Sửa sản phẩm";
+}
+
+<div class="mb-3">
+    <a class="text-decoration-none" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Quay lại danh sách</a>
+</div>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+    <partial name="_ProductForm" model="Model" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Cập nhật sản phẩm</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a>
+        <a class="btn btn-outline-danger ms-auto" asp-action="Delete" asp-route-id="@Model.Id"><i class="bi bi-trash me-1"></i>Xóa sản phẩm</a>
+    </div>
+</form>

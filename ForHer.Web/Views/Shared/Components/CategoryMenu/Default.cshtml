@@ -1,0 +1,6 @@
+@model List<CategoryVM>
+
+@foreach (var c in Model)
+{
+    <li><a class="dropdown-item py-2" asp-controller="Product" asp-action="Index" asp-route-category="@c.Name">@c.Name</a></li>
+}

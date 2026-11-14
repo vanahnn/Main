@@ -1,41 +1,51 @@
 using Microsoft.AspNetCore.Mvc;
 using ForHer.Web.Models.ViewModels;
+using ForHer.Web.Services;
 
 namespace ForHer.Web.Controllers;
 
 public class ProductController : Controller
 {
-    // Danh sách sản phẩm: /Product hoặc /Product/Index?q=...&category=...
-    public IActionResult Index(string? q, string? category)
+    private readonly IProductService _products;
+    private readonly ICategoryService _categories;
+
+    public ProductController(IProductService products, ICategoryService categories)
     {
-        IEnumerable<ProductVM> list = MockData.Products;
+        _products = products;
+        _categories = categories;
+    }
 
-        if (!string.IsNullOrWhiteSpace(q))
-            list = list.Where(p => p.Name.Contains(q, StringComparison.OrdinalIgnoreCase));
+    // Danh sách sản phẩm: /Product hoặc /Product/Index?q=...&category=...
+    public async Task<IActionResult> Index(string? q, string? category)
+    {
+        var categories = await _categories.GetAllAsync(onlyActive: true);
 
+        int? categoryId = null;
         if (!string.IsNullOrWhiteSpace(category))
-            list = list.Where(p => p.Category == category);
+            categoryId = categories.FirstOrDefault(c => c.Name == category)?.Id;
+
+        var list = await _products.GetCatalogAsync(q, categoryId);
 
         ViewBag.Keyword = q;
         ViewBag.Category = category;
-        return View(list.ToList());
+        ViewBag.Categories = categories.Select(ProductMapper.ToVM).ToList();
+
+        return View(ProductMapper.ToVMList(list));
     }
 
     // Chi tiết sản phẩm: /Product/Details/3
-    public IActionResult Details(int id)
+    public async Task<IActionResult> Details(int id)
     {
-        var product = MockData.Products.FirstOrDefault(p => p.Id == id);
+        var product = await _products.GetDetailsAsync(id);
         if (product == null)
             return NotFound();
 
-        // Sản phẩm liên quan: cùng danh mục trước, thiếu thì lấy thêm sản phẩm khác cho đủ 4
-        var related = MockData.Products.Where(p => p.Id != id && p.Category == product.Category).ToList();
-        related.AddRange(MockData.Products.Where(p => p.Id != id && p.Category != product.Category));
+        var related = await _products.GetRelatedAsync(id, 4);
 
         var vm = new ProductDetailsVM
         {
-            Product = product,
-            Related = related.Take(4).ToList()
+            Product = ProductMapper.ToVM(product),
+            Related = ProductMapper.ToVMList(related)
         };
         return View(vm);
     }

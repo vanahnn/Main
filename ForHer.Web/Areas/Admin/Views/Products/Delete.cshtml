@@ -1,0 +1,32 @@
+@model ForHer.Web.Models.Product
+@{
+    ViewData["Title"] = "Xóa sản phẩm";
+    var img = Model.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.DisplayOrder).FirstOrDefault();
+}
+
+<div class="mb-3">
+    <a class="text-decoration-none" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Quay lại danh sách</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Bạn có chắc chắn muốn xóa sản phẩm này? Hành động không thể hoàn tác.
+        </div>
+
+        <div class="d-flex gap-3 align-items-center mb-3">
+            <img class="thumb-sm" style="width:80px;height:80px;" src="@(img?.ImageUrl ?? "/images/product-1.png")" alt="@Model.Name" />
+            <div>
+                <div class="fw-semibold fs-5">@Model.Name</div>
+                <div class="text-muted"><code>@Model.Sku</code> · @Model.Category?.Name</div>
+                <div class="text-danger fw-semibold">@Model.Price.ToString("N0") ₫</div>
+            </div>
+        </div>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Xóa sản phẩm</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a>
+        </form>
+    </div>
+</div>

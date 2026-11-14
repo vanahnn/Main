@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "Tổng quan";
+    var latest = ViewBag.LatestProducts as List<ForHer.Web.Models.Product> ?? new List<ForHer.Web.Models.Product>();
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="fs-2 text-primary"><i class="bi bi-bag"></i></div>
+                <div>
+                    <div class="text-muted small">Sản phẩm</div>
+                    <div class="fs-4 fw-semibold">@ViewBag.ProductCount</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="fs-2 text-success"><i class="bi bi-tags"></i></div>
+                <div>
+                    <div class="text-muted small">Danh mục</div>
+                    <div class="fs-4 fw-semibold">@ViewBag.CategoryCount</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-4">
+    <a class="btn btn-primary" asp-area="Admin" asp-controller="Products" asp-action="Create">
+        <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm
+    </a>
+    <a class="btn btn-outline-primary" asp-area="Admin" asp-controller="Categories" asp-action="Create">
+        <i class="bi bi-plus-lg me-1"></i>Thêm danh mục
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold">Sản phẩm mới nhất</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ảnh</th>
+                    <th>SKU</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th class="text-end">Giá</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (latest.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Chưa có sản phẩm nào.</td></tr>
+                }
+                @foreach (var p in latest)
+                {
+                    var img = p.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.DisplayOrder).FirstOrDefault();
+                    <tr>
+                        <td><img class="thumb-sm" src="@(img?.ImageUrl ?? "/images/product-1.png")" alt="@p.Name" /></td>
+                        <td><code>@p.Sku</code></td>
+                        <td>@p.Name</td>
+                        <td>@p.Category?.Name</td>
+                        <td class="text-end">@p.Price.ToString("N0") ₫</td>
+                        <td class="text-center">
+                            @if (p.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success">Đang bán</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary">Đang ẩn</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Products" asp-action="Edit" asp-route-id="@p.Id">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

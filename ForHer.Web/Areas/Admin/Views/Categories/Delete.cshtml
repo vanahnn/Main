@@ -1,0 +1,44 @@
+@model ForHer.Web.Models.Category
+@{
+    ViewData["Title"] = "Xóa danh mục";
+    var productCount = (int?)ViewBag.ProductCount ?? 0;
+}
+
+<div class="mb-3">
+    <a class="text-decoration-none" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Quay lại danh sách</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        @if (productCount > 0)
+        {
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-octagon me-1"></i>
+                Danh mục <strong>@Model.Name</strong> đang chứa <strong>@productCount</strong> sản phẩm.
+                Không thể xóa cho tới khi chuyển hoặc xóa các sản phẩm này.
+            </div>
+            <a class="btn btn-outline-primary" asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.Id">Xem sản phẩm trong danh mục</a>
+            <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                Bạn có chắc chắn muốn xóa danh mục này? Hành động không thể hoàn tác.
+            </div>
+
+            <div class="d-flex gap-3 align-items-center mb-3">
+                <img class="thumb-sm" style="width:80px;height:80px;" src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/cat-1.png" : Model.ImageUrl)" alt="@Model.Name" />
+                <div>
+                    <div class="fw-semibold fs-5">@Model.Name</div>
+                    <div class="text-muted"><code>@Model.Code</code> · @Model.Slug</div>
+                </div>
+            </div>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Xóa danh mục</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a>
+            </form>
+        }
+    </div>
+</div>

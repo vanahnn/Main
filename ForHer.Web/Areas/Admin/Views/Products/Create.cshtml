@@ -1,0 +1,17 @@
+@model ForHer.Web.Areas.Admin.Models.ProductFormVM
+@{
+    ViewData["Title"] = "Thêm sản phẩm";
+}
+
+<div class="mb-3">
+    <a class="text-decoration-none" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Quay lại danh sách</a>
+</div>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <partial name="_ProductForm" model="Model" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Lưu sản phẩm</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a>
+    </div>
+</form>
