@@ -6,6 +6,12 @@
 # dotenv files
 .env
 
+# Thông tin nhạy cảm: mật khẩu Connection String
+appsettings.Development.json
+appsettings.*.Local.json
+*.local.json
+secrets.json
+
 # User-specific files
 *.rsuser
 *.suo
