@@ -1,0 +1,209 @@
+﻿@model ForHer.Web.Models.Entities.Product
+@using ForHer.Web.Models.Entities
+
+@{
+    ViewData["Title"] = "Chỉnh sửa sản phẩm";
+
+    var categories = ViewBag.Categories as List<Category>
+        ?? new List<Category>();
+}
+
+<div class="container mt-4">
+
+    <h2>CHỈNH SỬA SẢN PHẨM</h2>
+
+    <form asp-controller="Products"
+          asp-action="Edit"
+          asp-route-id="@Model.ProductId"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label>Mã sản phẩm</label>
+
+            <input type="text"
+                   value="@Model.ProductId"
+                   readonly />
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="productName">Tên sản phẩm (*)</label>
+
+            <input type="text"
+                   id="productName"
+                   name="productName"
+                   value="@Model.ProductName"
+                   maxlength="200"
+                   required />
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="description">Mô tả</label>
+
+            <textarea id="description"
+                      name="description"
+                      rows="4">@Model.Description</textarea>
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="price">Giá bán (VNĐ) (*)</label>
+
+            <input type="number"
+                   id="price"
+                   name="price"
+                   min="0.01"
+                   step="0.01"
+                   value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                   required />
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="stockQuantity">Số lượng tồn kho (*)</label>
+
+            <input type="number"
+                   id="stockQuantity"
+                   name="stockQuantity"
+                   min="0"
+                   step="1"
+                   value="@Model.StockQuantity"
+                   required />
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="categoryId">Danh mục (*)</label>
+
+            <select id="categoryId"
+                    name="categoryId"
+                    required>
+
+                @foreach (var category in categories)
+                {
+                    if (Model.CategoryId == category.CategoryId)
+                    {
+                        <option value="@category.CategoryId" selected>
+                            @category.CategoryName
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="@category.CategoryId">
+                            @category.CategoryName
+                        </option>
+                    }
+                }
+            </select>
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label>Hình ảnh hiện tại</label>
+
+            <div>
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl"
+                         alt="@Model.ProductName"
+                         width="180"
+                         style="object-fit:cover;" />
+                }
+                else
+                {
+                    <p>Chưa có hình ảnh.</p>
+                }
+            </div>
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="imageFile">Chọn hình ảnh mới</label>
+
+            <input type="file"
+                   id="imageFile"
+                   name="imageFile"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   onchange="previewProductImage(event)" />
+
+            @Html.ValidationMessage("imageFile")
+
+            <p>Để trống nếu muốn giữ hình ảnh cũ.</p>
+        </div>
+
+        <div class="mb-3">
+            <p>Xem trước ảnh mới:</p>
+
+            <img id="productPreview"
+                 alt="Ảnh mới"
+                 width="180"
+                 style="display:none; object-fit:cover;" />
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label>Ngày tạo sản phẩm</label>
+
+            <input type="text"
+                   value="@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")"
+                   readonly />
+        </div>
+
+        <br />
+
+        <button type="submit">
+            Lưu thay đổi
+        </button>
+
+        <a asp-controller="Products"
+           asp-action="Index">
+            Hủy
+        </a>
+
+        <a asp-controller="Products"
+           asp-action="Details"
+           asp-route-id="@Model.ProductId">
+            Xem chi tiết
+        </a>
+
+    </form>
+</div>
+
+<script>
+    function previewProductImage(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById("productPreview");
+
+        if (preview.dataset.objectUrl) {
+            URL.revokeObjectURL(preview.dataset.objectUrl);
+            delete preview.dataset.objectUrl;
+        }
+
+        if (!file) {
+            preview.removeAttribute("src");
+            preview.style.display = "none";
+            return;
+        }
+
+        const url = URL.createObjectURL(file);
+
+        preview.dataset.objectUrl = url;
+        preview.src = url;
+        preview.style.display = "block";
+    }
+</script>

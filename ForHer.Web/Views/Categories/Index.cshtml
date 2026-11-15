@@ -1,0 +1,137 @@
+﻿@model IEnumerable<ForHer.Web.Models.Entities.Category>
+
+@{
+    ViewData["Title"] = "Quản lý danh mục";
+}
+
+<div class="container mt-4">
+
+    <h2>QUẢN LÝ DANH MỤC SẢN PHẨM</h2>
+
+    <p>Thêm, chỉnh sửa và xóa danh mục trong hệ thống ForHer.</p>
+
+    <hr />
+
+    <!-- THÔNG BÁO -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- FORM THÊM DANH MỤC -->
+    <h4>Thêm danh mục mới</h4>
+
+    <form asp-controller="Categories"
+          asp-action="Create"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label for="categoryName" class="form-label">
+                Tên danh mục
+            </label>
+
+            <input type="text"
+                   id="categoryName"
+                   name="categoryName"
+                   class="form-control"
+                   placeholder="Nhập tên danh mục"
+                   maxlength="200"
+                   required />
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            + Thêm danh mục
+        </button>
+    </form>
+
+    <hr />
+
+    <!-- DANH SÁCH DANH MỤC -->
+    <h4>Danh sách danh mục</h4>
+
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Mã danh mục</th>
+                <th>Tên danh mục</th>
+                <th>Số sản phẩm</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.CategoryId</td>
+
+                    <td>
+                        <form asp-controller="Categories"
+                              asp-action="Edit"
+                              asp-route-id="@item.CategoryId"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="text"
+                                   name="categoryName"
+                                   value="@item.CategoryName"
+                                   maxlength="200"
+                                   required />
+
+                            <button type="submit"
+                                    class="btn btn-warning btn-sm">
+                                Lưu sửa
+                            </button>
+                        </form>
+                    </td>
+
+                    <td>
+                        @item.Products.Count
+                    </td>
+
+                    <td>
+                        <form asp-controller="Categories"
+                              asp-action="Delete"
+                              asp-route-id="@item.CategoryId"
+                              method="post"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa danh mục này?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">
+                                Xóa
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!Model.Any())
+    {
+        <p>Chưa có danh mục nào trong hệ thống.</p>
+    }
+
+    <hr />
+
+    <a asp-controller="Products"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Quay lại quản lý sản phẩm
+    </a>
+
+</div>

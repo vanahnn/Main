@@ -1,0 +1,154 @@
+﻿@model ForHer.Web.Models.Entities.Product
+
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+}
+
+<div class="container mt-4">
+
+    <h2>CHI TIẾT SẢN PHẨM</h2>
+
+    <p>Thông tin chi tiết sản phẩm trong hệ thống ForHer.</p>
+
+    <hr />
+
+    <div class="row">
+
+        <!-- Hình ảnh sản phẩm -->
+        <div class="col-md-4">
+
+            <h4>Hình ảnh sản phẩm</h4>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl"
+                     alt="@Model.ProductName"
+                     width="300"
+                     style="max-width:100%; object-fit:cover;" />
+            }
+            else
+            {
+                <div style="border:1px solid #ccc;
+                                padding:50px;
+                                text-align:center;">
+                    Chưa có hình ảnh
+                </div>
+            }
+
+        </div>
+
+        <!-- Thông tin sản phẩm -->
+        <div class="col-md-8">
+
+            <h4>Thông tin sản phẩm</h4>
+
+            <table class="table table-bordered">
+
+                <tbody>
+
+                    <tr>
+                        <th>Mã sản phẩm</th>
+                        <td>@Model.ProductId</td>
+                    </tr>
+
+                    <tr>
+                        <th>Tên sản phẩm</th>
+                        <td>@Model.ProductName</td>
+                    </tr>
+
+                    <tr>
+                        <th>Mô tả</th>
+                        <td>
+                            @(string.IsNullOrWhiteSpace(Model.Description)
+                                                        ? "Chưa có mô tả"
+                                                        : Model.Description)
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Giá bán</th>
+                        <td>@Model.Price.ToString("N0") VNĐ</td>
+                    </tr>
+
+                    <tr>
+                        <th>Số lượng tồn kho</th>
+                        <td>@Model.StockQuantity</td>
+                    </tr>
+
+                    <tr>
+                        <th>Danh mục</th>
+                        <td>
+                            @(Model.Category?.CategoryName
+                                                        ?? "Chưa xác định")
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Ngày tạo</th>
+                        <td>
+                            @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Trạng thái tồn kho</th>
+                        <td>
+                            @if (Model.StockQuantity == 0)
+                            {
+                                <span>Hết hàng</span>
+                            }
+                            else if (Model.StockQuantity <= 8)
+                            {
+                                <span>Sắp hết hàng</span>
+                            }
+                            else
+                            {
+                                <span>Còn hàng</span>
+                            }
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    <hr />
+
+    <!-- Các nút thao tác -->
+    <div class="mt-4">
+
+        <a asp-controller="Products"
+           asp-action="Edit"
+           asp-route-id="@Model.ProductId"
+           class="btn btn-warning">
+            Chỉnh sửa sản phẩm
+        </a>
+
+        <a asp-controller="Products"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Quay lại danh sách
+        </a>
+
+        <form asp-controller="Products"
+              asp-action="Delete"
+              asp-route-id="@Model.ProductId"
+              method="post"
+              style="display:inline;"
+              onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?');">
+
+            @Html.AntiForgeryToken()
+
+            <button type="submit"
+                    class="btn btn-danger">
+                Xóa sản phẩm
+            </button>
+
+        </form>
+
+    </div>
+
+</div>

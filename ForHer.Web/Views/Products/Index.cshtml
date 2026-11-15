@@ -1,0 +1,134 @@
+﻿@model IEnumerable<ForHer.Web.Models.Entities.Product>
+
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+
+    var categories = ViewBag.Categories
+        as List<ForHer.Web.Models.Entities.Category>
+        ?? new List<ForHer.Web.Models.Entities.Category>();
+
+    int? selectedCategory = ViewBag.CategoryId;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Quản lý sản phẩm</h2>
+
+        <a asp-controller="Products"
+           asp-action="Create"
+           class="btn btn-primary">
+            + Thêm sản phẩm
+        </a>
+    </div>
+
+    <form asp-controller="Products"
+          asp-action="Index"
+          method="get"
+          class="row g-2 mb-4">
+
+        <div class="col-md-5">
+            <input type="text"
+                   name="search"
+                   value="@ViewBag.Search"
+                   class="form-control"
+                   placeholder="Tìm tên hoặc mã sản phẩm" />
+        </div>
+
+        <div class="col-md-4">
+            <select name="categoryId" class="form-select">
+                <option value="">Tất cả danh mục</option>
+
+                @foreach (var category in categories)
+                {
+                    if (selectedCategory == category.CategoryId)
+                    {
+                        <option value="@category.CategoryId" selected>
+                            @category.CategoryName
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="@category.CategoryId">
+                            @category.CategoryName
+                        </option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">
+                Tìm kiếm
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Làm mới
+            </a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Mã SP</th>
+                    <th>Hình ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá bán</th>
+                    <th>Số lượng</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ProductId</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl"
+                                     alt="@item.ProductName"
+                                     width="65"
+                                     height="65"
+                                     style="object-fit:cover" />
+                            }
+                            else
+                            {
+                                <span>Chưa có ảnh</span>
+                            }
+                        </td>
+
+                        <td>@item.ProductName</td>
+                        <td>@item.Category?.CategoryName</td>
+                        <td>@item.Price.ToString("N0") đ</td>
+                        <td>@item.StockQuantity</td>
+
+                        <td>
+                            <a asp-action="Details"
+                               asp-route-id="@item.ProductId"
+                               class="btn btn-info btn-sm">
+                                Chi tiết
+                            </a>
+
+                            <a asp-action="Edit"
+                               asp-route-id="@item.ProductId"
+                               class="btn btn-warning btn-sm">
+                                Sửa
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">
+            Không có sản phẩm nào để hiển thị.
+        </div>
+    }
+</div>
