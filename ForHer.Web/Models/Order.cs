@@ -17,6 +17,12 @@ public class Order
     [Display(Name = "Mã đơn hàng")]
     public string OrderCode { get; set; } = string.Empty;
 
+    [Display(Name = "Mã khách hàng")]
+    public int? CustomerId { get; set; }
+
+    [ForeignKey("CustomerId")]
+    public virtual Customer? Customer { get; set; }
+
     [Required(ErrorMessage = "Vui lòng nhập họ tên người nhận")]
     [StringLength(150)]
     [Display(Name = "Họ tên người nhận")]

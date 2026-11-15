@@ -19,6 +19,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Color> Colors => Set<Color>();
     public DbSet<Size> Sizes => Set<Size>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Address> Addresses => Set<Address>();
+    public DbSet<Cart> Carts => Set<Cart>();
+    public DbSet<CartDetail> CartDetails => Set<CartDetail>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
 
@@ -101,6 +105,69 @@ public class ApplicationDbContext : DbContext
             e.Property(s => s.Name).HasMaxLength(50).IsRequired();
 
             e.HasIndex(s => s.Code).IsUnique();
+        });
+
+        // Khách hàng
+        modelBuilder.Entity<Customer>(e =>
+        {
+            e.Property(c => c.FullName).HasMaxLength(150).IsRequired();
+            e.Property(c => c.Phone).HasMaxLength(20).IsRequired();
+            e.Property(c => c.Email).HasMaxLength(100);
+            e.HasIndex(c => c.Phone);
+        });
+
+        // Địa chỉ nhận hàng
+        modelBuilder.Entity<Address>(e =>
+        {
+            e.Property(a => a.ReceiverName).HasMaxLength(150).IsRequired();
+            e.Property(a => a.Phone).HasMaxLength(20).IsRequired();
+            e.Property(a => a.StreetAddress).HasMaxLength(300).IsRequired();
+            e.Property(a => a.District).HasMaxLength(100);
+            e.Property(a => a.City).HasMaxLength(100);
+
+            e.HasOne(a => a.Customer)
+                .WithMany(c => c.Addresses)
+                .HasForeignKey(a => a.CustomerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Giỏ hàng
+        modelBuilder.Entity<Cart>(e =>
+        {
+            e.Property(c => c.SessionKey).HasMaxLength(100).IsRequired();
+            e.HasIndex(c => c.SessionKey);
+
+            e.HasOne(c => c.Customer)
+                .WithMany(cu => cu.Carts)
+                .HasForeignKey(c => c.CustomerId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // Chi tiết giỏ hàng
+        modelBuilder.Entity<CartDetail>(e =>
+        {
+            e.Property(d => d.Size).HasMaxLength(20).IsRequired();
+            e.Property(d => d.ColorName).HasMaxLength(50).IsRequired();
+            e.Property(d => d.UnitPrice).HasPrecision(18, 2);
+
+            e.HasOne(d => d.Cart)
+                .WithMany(c => c.CartDetails)
+                .HasForeignKey(d => d.CartId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(d => d.Product)
+                .WithMany()
+                .HasForeignKey(d => d.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Đơn hàng
+        modelBuilder.Entity<Order>(e =>
+        {
+            e.HasOne(o => o.Customer)
+                .WithMany(c => c.Orders)
+                .HasForeignKey(o => o.CustomerId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }
