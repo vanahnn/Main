@@ -1,0 +1,172 @@
+@{
+    string activeMenu = ViewBag.ActiveMenu as string ?? "Dashboard";
+    int pendingOrderCount = MockData.Orders.Count(o => o.Status == "Chờ xác nhận");
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản trị For Her OMS</title>
+
+    <!-- Google Fonts đồng bộ hệ thống For Her -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <div class="admin-wrapper">
+        <!-- ========== SIDEBAR QUẢN TRỊ BÊN TRÁI ========== -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-brand-box">
+                <a asp-controller="Admin" asp-action="Index" class="sidebar-brand text-decoration-none">
+                    <span class="sidebar-brand-title">For Her<span class="brand-dot">.</span></span>
+                    <span class="sidebar-brand-badge">OMS ADMIN</span>
+                </a>
+                <button type="button" class="btn btn-sm text-white d-lg-none" id="closeSidebarBtn" aria-label="Đóng menu">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-branch-info">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="live-dot"></span>
+                    <span class="small text-white-50">Hệ thống 2 chi nhánh:</span>
+                </div>
+                <div class="fw-semibold text-white small mt-1">Showroom Quận 3 &amp; Quận 6</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label">TỔNG QUAN HỆ THỐNG</div>
+                <a asp-controller="Admin" asp-action="Index"
+                   class="sidebar-link @(activeMenu == "Dashboard" ? "active" : "")">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard tổng quan</span>
+                </a>
+
+                <div class="sidebar-section-label mt-3">QUẢN LÝ HÀNG HÓA</div>
+                <a asp-controller="Admin" asp-action="Products"
+                   class="sidebar-link @(activeMenu == "Products" ? "active" : "")">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Quản lý sản phẩm</span>
+                    <span class="sidebar-counter">@MockData.Products.Count</span>
+                </a>
+                <a asp-controller="Admin" asp-action="ProductForm"
+                   class="sidebar-link sidebar-sublink">
+                    <i class="bi bi-plus-circle"></i>
+                    <span>Thêm sản phẩm mới</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Categories"
+                   class="sidebar-link @(activeMenu == "Categories" ? "active" : "")">
+                    <i class="bi bi-tags-fill"></i>
+                    <span>Quản lý danh mục</span>
+                    <span class="sidebar-counter">@MockData.Categories.Count</span>
+                </a>
+
+                <div class="sidebar-section-label mt-3">VẬN HÀNH ĐƠN HÀNG (OMS)</div>
+                <a asp-controller="Admin" asp-action="Orders"
+                   class="sidebar-link @(activeMenu == "Orders" ? "active" : "")">
+                    <i class="bi bi-receipt-cutoff"></i>
+                    <span>Quản lý đơn hàng</span>
+                    @if (pendingOrderCount > 0)
+                    {
+                        <span class="sidebar-counter badge-hot">@pendingOrderCount mới</span>
+                    }
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-storefront-return w-100">
+                    <i class="bi bi-shop-window me-2"></i>Xem cửa hàng Storefront
+                </a>
+            </div>
+        </aside>
+
+        <!-- ========== KHU VỰC NỘI DUNG CHÍNH BÊN PHẢI ========== -->
+        <div class="admin-main">
+            <!-- TOPBAR QUẢN TRỊ -->
+            <header class="admin-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn btn-light border d-lg-none" id="openSidebarBtn" aria-label="Mở menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h5 class="mb-0 fw-bold text-dark">@ViewData["Title"]</h5>
+                        <small class="text-muted d-none d-sm-inline">Hệ thống Quản lý Đơn hàng &amp; Tồn kho Đa Chi Nhánh For Her</small>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 gap-md-3 flex-wrap">
+                    <!-- Chọn chi nhánh quản lý -->
+                    <div class="dropdown">
+                        <button class="btn showroom-pill dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="live-dot"></span>
+                            <i class="bi bi-building text-brand"></i>
+                            <span id="adminBranchLabel">Tất cả chi nhánh (Q.3 &amp; Q.6)</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+                            <li class="dropdown-header small text-uppercase text-muted">Phạm vi dữ liệu chi nhánh</li>
+                            <li><a class="dropdown-item py-2" asp-controller="Admin" asp-action="Index"><i class="bi bi-globe2 me-2 text-brand"></i>Tất cả chi nhánh (Q.3 &amp; Q.6)</a></li>
+                            <li><a class="dropdown-item py-2" asp-controller="Admin" asp-action="Index" asp-route-branch="Showroom Quận 3"><i class="bi bi-shop me-2 text-brand"></i>Showroom Quận 3</a></li>
+                            <li><a class="dropdown-item py-2" asp-controller="Admin" asp-action="Index" asp-route-branch="Showroom Quận 6"><i class="bi bi-shop me-2 text-brand"></i>Showroom Quận 6</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Thông báo nhanh -->
+                    <a asp-controller="Admin" asp-action="Orders" asp-route-status="Chờ xác nhận"
+                       class="admin-icon-btn position-relative text-decoration-none" title="Đơn hàng chờ xác nhận">
+                        <i class="bi bi-bell"></i>
+                        @if (pendingOrderCount > 0)
+                        {
+                            <span class="admin-notif-dot">@pendingOrderCount</span>
+                        }
+                    </a>
+
+                    <!-- Tài khoản Admin -->
+                    <div class="admin-user-pill">
+                        <div class="admin-avatar">A</div>
+                        <div class="d-none d-md-block lh-sm">
+                            <div class="fw-semibold small text-dark">Quản trị viên OMS</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Manager • Toàn quyền</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- NỘI DUNG TRANG CON -->
+            <main class="admin-content">
+                @RenderBody()
+            </main>
+
+            <!-- FOOTER ADMIN -->
+            <footer class="admin-footer">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span>&copy; 2026 <strong>For Her OMS</strong> — Hệ thống Quản trị Chuỗi Thời trang Đa Chi nhánh (Quận 3 &amp; Quận 6).</span>
+                    <span class="text-muted">ASP.NET Core MVC</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Thông báo Toast dùng chung cho thao tác trên giao diện Admin -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+        <div id="adminActionToast" class="toast align-items-center text-bg-dark border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="adminToastMessage">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>Đã ghi nhận thao tác thành công!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

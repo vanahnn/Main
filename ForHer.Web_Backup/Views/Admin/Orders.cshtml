@@ -1,0 +1,180 @@
+@model List<OrderVM>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý Đơn hàng OMS";
+    string? keyword = ViewBag.Keyword as string;
+    string? currentStatus = ViewBag.Status as string;
+    string? currentBranch = ViewBag.Branch as string;
+    string? currentPayment = ViewBag.Payment as string;
+
+    var allOrders = MockData.Orders;
+    var statuses = new[] { "Chờ xác nhận", "Đã xác nhận", "Đang chuẩn bị", "Đang giao", "Hoàn thành", "Đã hủy" };
+}
+
+<!-- Tiêu đề trang -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active">Quản lý đơn hàng</li>
+            </ol>
+        </nav>
+        <h4 class="fw-bold font-serif mb-0">Hệ thống Quản lý &amp; Điều phối Đơn hàng (OMS)</h4>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-3"
+                onclick="showAdminToast('Đã xuất danh sách đơn hàng ra biểu mẫu báo cáo!')">
+            <i class="bi bi-download me-1"></i>Xuất danh sách
+        </button>
+    </div>
+</div>
+
+<!-- 1. DẢI TAB LỌC NHANH THEO 6 TRẠNG THÁI ĐƠN HÀNG -->
+<div class="order-status-tabs mb-4">
+    <a asp-action="Orders" asp-route-branch="@currentBranch"
+       class="order-tab-pill @(string.IsNullOrEmpty(currentStatus) ? "active" : "")">
+        <span>Tất cả đơn</span>
+        <span class="badge rounded-pill bg-secondary bg-opacity-25 text-dark">@allOrders.Count</span>
+    </a>
+    @foreach (var st in statuses)
+    {
+        int count = allOrders.Count(o => o.Status == st);
+        <a asp-action="Orders" asp-route-status="@st" asp-route-branch="@currentBranch"
+           class="order-tab-pill @(currentStatus == st ? "active" : "")">
+            <span>@st</span>
+            <span class="badge rounded-pill @(currentStatus == st ? "bg-white text-brand" : "bg-light text-dark border")">@count</span>
+        </a>
+    }
+</div>
+
+<!-- 2. BIỂU MẪU BỘ LỌC TÌM KIẾM ĐƠN HÀNG -->
+<div class="admin-card mb-4">
+    <div class="admin-card-body py-3">
+        <form asp-action="Orders" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="admin-form-label">Tìm kiếm đơn hàng</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="q" value="@keyword" class="form-control" placeholder="Mã đơn (FH-...), tên khách hàng, SĐT..." />
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+                <label class="admin-form-label">Chi nhánh xử lý</label>
+                <select name="branch" class="form-select">
+                    <option value="">-- Tất cả Showroom --</option>
+                    <option value="Showroom Quận 3" selected="@(currentBranch == "Showroom Quận 3")">Showroom Quận 3</option>
+                    <option value="Showroom Quận 6" selected="@(currentBranch == "Showroom Quận 6")">Showroom Quận 6</option>
+                </select>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+                <label class="admin-form-label">Phương thức thanh toán</label>
+                <select name="payment" class="form-select">
+                    <option value="">-- Tất cả thanh toán --</option>
+                    <option value="COD" selected="@(currentPayment == "COD")">Tiền mặt khi nhận hàng (COD)</option>
+                    <option value="MoMo QR" selected="@(currentPayment == "MoMo QR")">Ví điện tử MoMo QR</option>
+                </select>
+            </div>
+
+            <input type="hidden" name="status" value="@currentStatus" />
+
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-brand flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>Lọc đơn
+                </button>
+                <a asp-action="Orders" class="btn btn-light border" title="Xóa bộ lọc">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 3. BẢNG DỮ LIỆU DANH SÁCH ĐƠN HÀNG -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div class="fw-semibold">
+            Tìm thấy <strong>@Model.Count</strong> đơn hàng phù hợp
+        </div>
+        <div class="small text-muted">
+            <i class="bi bi-shield-check text-brand me-1"></i>Đơn giá lưu theo cơ chế <strong>Snapshot</strong> tại thời điểm đặt hàng
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table">
+            <thead>
+                <tr>
+                    <th>Mã đơn &amp; Ngày đặt</th>
+                    <th>Khách hàng &amp; Địa chỉ</th>
+                    <th>Chi nhánh</th>
+                    <th class="text-center">Số SP</th>
+                    <th>Thanh toán</th>
+                    <th>Tổng thanh toán</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            Không có đơn hàng nào khớp với bộ lọc hiện tại.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="OrderDetails" asp-route-code="@o.OrderCode" class="fw-bold text-decoration-none">
+                                    #@o.OrderCode
+                                </a>
+                                <div class="small text-muted"><i class="bi bi-calendar3 me-1"></i>@o.CreatedAtText</div>
+                            </td>
+                            <td style="max-width: 260px;">
+                                <div class="fw-semibold text-dark">@o.CustomerName <span class="text-muted fw-normal">• @o.Phone</span></div>
+                                <div class="small text-muted text-truncate" title="@o.FullAddress">@o.FullAddress</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-shop text-brand me-1"></i>@o.BranchName
+                                </span>
+                            </td>
+                            <td class="text-center fw-semibold">
+                                @o.Items.Sum(i => i.Quantity)
+                            </td>
+                            <td>
+                                <span class="fw-semibold">@o.PaymentMethod</span>
+                                <div class="small @(o.PaymentStatus == "Đã thanh toán" ? "text-success fw-medium" : "text-muted")">
+                                    @o.PaymentStatus
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-brand">@o.TotalAmountText</div>
+                                <div class="small text-muted">
+                                    @(o.ShippingFee == 0 ? "Freeship" : "Ship: 30.000 ₫")
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-pill @o.StatusBadgeClass">@o.Status</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="OrderDetails" asp-route-code="@o.OrderCode"
+                                   class="btn btn-sm btn-brand rounded-pill px-3">
+                                    <i class="bi bi-eye me-1"></i>Xem &amp; Xử lý
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

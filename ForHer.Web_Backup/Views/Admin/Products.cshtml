@@ -1,0 +1,171 @@
+@model List<ProductVM>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý Sản phẩm";
+    string? keyword = ViewBag.Keyword as string;
+    string? category = ViewBag.Category as string;
+    string? status = ViewBag.Status as string;
+}
+
+<!-- Thanh tiêu đề & Nút Thêm sản phẩm -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active">Quản lý sản phẩm</li>
+            </ol>
+        </nav>
+        <h4 class="fw-bold font-serif mb-0">Danh sách Sản phẩm &amp; Tồn kho Biến thể (@Model.Count mẫu)</h4>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Categories" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="bi bi-tags me-1"></i>Quản lý danh mục
+        </a>
+        <a asp-action="ProductForm" class="btn btn-brand rounded-pill px-4">
+            <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm mới
+        </a>
+    </div>
+</div>
+
+<!-- Bộ lọc tìm kiếm sản phẩm -->
+<div class="admin-card mb-4">
+    <div class="admin-card-body py-3">
+        <form asp-action="Products" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="admin-form-label">Từ khóa tìm kiếm</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="q" value="@keyword" class="form-control" placeholder="Nhập tên sản phẩm hoặc mã SKU..." />
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+                <label class="admin-form-label">Danh mục</label>
+                <select name="category" class="form-select">
+                    <option value="">-- Tất cả danh mục --</option>
+                    @foreach (var c in MockData.Categories)
+                    {
+                        <option value="@c.Name" selected="@(category == c.Name)">@c.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+                <label class="admin-form-label">Trạng thái tồn kho</label>
+                <select name="status" class="form-select">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="instock" selected="@(status == "instock")">Đang còn hàng</option>
+                    <option value="lowstock" selected="@(status == "lowstock")">Sắp hết hàng (&le; 8)</option>
+                    <option value="outofstock" selected="@(status == "outofstock")">Tạm hết hàng (0)</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-brand flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>Lọc
+                </button>
+                <a asp-action="Products" class="btn btn-light border" title="Đặt lại bộ lọc">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bảng dữ liệu sản phẩm -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div class="fw-semibold">
+            Hiển thị <strong>@Model.Count</strong> trên tổng số <strong>@MockData.Products.Count</strong> sản phẩm
+        </div>
+        <div class="small text-muted">
+            <i class="bi bi-info-circle me-1"></i>Tồn kho được tách biệt theo <strong>Showroom Quận 3</strong> và <strong>Showroom Quận 6</strong>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table">
+            <thead>
+                <tr>
+                    <th style="width: 70px;">Ảnh</th>
+                    <th>Mã SKU &amp; Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Màu sắc / Size</th>
+                    <th>Giá bán niêm yết</th>
+                    <th class="text-center">Tồn Q.3</th>
+                    <th class="text-center">Tồn Q.6</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@p.ImageUrl" alt="@p.Name" class="table-thumb" />
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">@p.Name</div>
+                            <div class="small text-muted">SKU: <span class="text-dark fw-medium">@p.Sku</span> • Chất liệu: @p.Material</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-cream text-dark border px-2 py-1">@p.Category</span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1 mb-1">
+                                @foreach (var col in p.Colors)
+                                {
+                                    <span class="swatch-mini" style="background:@col.Hex" title="@col.Name"></span>
+                                }
+                                <span class="small text-muted ms-1">(@string.Join(", ", p.Colors.Select(c => c.Name)))</span>
+                            </div>
+                            <div class="small text-muted">Size: <strong>@string.Join(" / ", p.Sizes)</strong></div>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-brand">@p.PriceText</div>
+                            @if (p.OldPriceText != null)
+                            {
+                                <div class="old-price small">@p.OldPriceText</div>
+                            }
+                        </td>
+                        <td class="text-center fw-semibold">@p.StockQ3</td>
+                        <td class="text-center fw-semibold">@p.StockQ6</td>
+                        <td>
+                            @if (!p.InStock || p.TotalStock == 0)
+                            {
+                                <span class="status-pill badge-status-cancelled">Tạm hết hàng</span>
+                            }
+                            else if (p.TotalStock <= 8)
+                            {
+                                <span class="status-pill badge-status-pending">Sắp hết (@p.TotalStock)</span>
+                            }
+                            else
+                            {
+                                <span class="status-pill badge-status-completed">Đang bán (@p.TotalStock)</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-action="ProductForm" asp-route-id="@p.Id"
+                                   class="btn btn-sm btn-light border" title="Chỉnh sửa sản phẩm">
+                                    <i class="bi bi-pencil-square text-primary"></i> Sửa
+                                </a>
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@p.Id" target="_blank"
+                                   class="btn btn-sm btn-light border" title="Xem trên Storefront">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-light border text-danger"
+                                        onclick="showAdminToast('Đã gửi yêu cầu xóa/ẩn sản phẩm: @p.Name')"
+                                        title="Xóa / Ẩn sản phẩm">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

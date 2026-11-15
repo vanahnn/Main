@@ -1,0 +1,212 @@
+@model AdminDashboardVM
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard Tổng quan OMS";
+    string selectedBranch = ViewBag.SelectedBranch as string ?? "";
+}
+
+<!-- Thanh привет / Lối tắt nhanh -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <span class="badge bg-white text-brand border px-3 py-2 rounded-pill mb-2">
+            <i class="bi bi-geo-alt-fill me-1"></i>
+            @(string.IsNullOrEmpty(selectedBranch) ? "Toàn hệ thống: Showroom Quận 3 & Quận 6" : selectedBranch)
+        </span>
+        <h4 class="fw-bold font-serif mb-0">Tổng quan hoạt động kinh doanh &amp; vận hành đơn hàng</h4>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="ProductForm" class="btn btn-brand rounded-pill px-3">
+            <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm mới
+        </a>
+        <a asp-action="Orders" asp-route-status="Chờ xác nhận" class="btn btn-outline-dark rounded-pill px-3">
+            <i class="bi bi-receipt me-1"></i>Xử lý đơn mới (@Model.PendingOrders)
+        </a>
+    </div>
+</div>
+
+<!-- 1. BỐN THẺ CHỈ SỐ KPI CHÍNH -->
+<div class="row g-3 g-xl-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="kpi-label">Doanh thu hợp lệ</span>
+                <span class="kpi-icon brand"><i class="bi bi-cash-stack"></i></span>
+            </div>
+            <div class="kpi-value text-brand">@Model.TotalRevenueText</div>
+            <div class="small text-muted">
+                <i class="bi bi-check2-circle text-success me-1"></i>Tính trên @Model.TotalOrders đơn (không tính đơn hủy)
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="kpi-label">Đơn chờ xác nhận</span>
+                <span class="kpi-icon amber"><i class="bi bi-hourglass-split"></i></span>
+            </div>
+            <div class="kpi-value">@Model.PendingOrders <span class="fs-6 fw-normal text-muted">đơn</span></div>
+            <div class="small">
+                <a asp-action="Orders" asp-route-status="Chờ xác nhận" class="text-decoration-none fw-semibold">
+                    Kiểm tra &amp; duyệt ngay <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="kpi-label">Sản phẩm &amp; Danh mục</span>
+                <span class="kpi-icon emerald"><i class="bi bi-box-seam"></i></span>
+            </div>
+            <div class="kpi-value">@Model.TotalProducts <span class="fs-6 fw-normal text-muted">mẫu SP</span></div>
+            <div class="small text-muted">
+                Thuộc <strong>@Model.Categories.Count danh mục</strong> thời trang nữ
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="kpi-label">Cảnh báo tồn kho thấp</span>
+                <span class="kpi-icon rose"><i class="bi bi-exclamation-triangle"></i></span>
+            </div>
+            <div class="kpi-value text-danger">@Model.LowStockCount <span class="fs-6 fw-normal text-muted">mẫu</span></div>
+            <div class="small text-muted">
+                Tổng tồn Q.3 + Q.6 dưới ngưỡng an toàn (&le; 8)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. BẢNG ĐƠN HÀNG MỚI NHẤT & CẢNH BÁO TỒN KHO / DANH MỤC -->
+<div class="row g-4">
+    <!-- Cột trái (8 cột): Bảng đơn hàng gần đây -->
+    <div class="col-xl-8">
+        <div class="admin-card h-100">
+            <div class="admin-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-brand me-2"></i>Đơn hàng mới tiếp nhận trên OMS</h6>
+                    <small class="text-muted">Dữ liệu đồng bộ từ Storefront • Bao gồm COD &amp; MoMo QR</small>
+                </div>
+                <a asp-action="Orders" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    Xem tất cả đơn hàng <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Chi nhánh</th>
+                            <th>Thanh toán</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-action="OrderDetails" asp-route-code="@o.OrderCode" class="fw-bold text-decoration-none">
+                                        #@o.OrderCode
+                                    </a>
+                                    <div class="text-muted small">@o.CreatedAtText</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@o.CustomerName</div>
+                                    <div class="text-muted small">@o.Phone</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="bi bi-shop text-brand me-1"></i>@o.BranchName
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="fw-medium">@o.PaymentMethod</span>
+                                    <div class="small text-muted">@o.PaymentStatus</div>
+                                </td>
+                                <td class="fw-bold text-brand">@o.TotalAmountText</td>
+                                <td>
+                                    <span class="status-pill @o.StatusBadgeClass">@o.Status</span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="OrderDetails" asp-route-code="@o.OrderCode" class="btn btn-sm btn-light border rounded-pill px-3">
+                                        Chi tiết
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột phải (4 cột): Tồn kho cần chú ý & Thống kê danh mục -->
+    <div class="col-xl-4">
+        <div class="admin-card mb-4">
+            <div class="admin-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-box2-heart text-brand me-2"></i>Tồn kho cần nhập thêm (Q.3 &amp; Q.6)</h6>
+                <a asp-action="Products" class="small text-decoration-none fw-semibold">Quản lý SP</a>
+            </div>
+            <div class="admin-card-body p-0">
+                <ul class="list-group list-group-flush">
+                    @foreach (var p in Model.LowStockProducts)
+                    {
+                        <li class="list-group-item d-flex align-items-center justify-content-between py-3 px-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="@p.ImageUrl" alt="@p.Name" class="rounded-3 border" style="width:44px;height:56px;object-fit:cover;" />
+                                <div>
+                                    <div class="fw-semibold small">@p.Name</div>
+                                    <div class="text-muted" style="font-size:0.78rem;">SKU: @p.Sku • @p.Category</div>
+                                    <div class="mt-1" style="font-size:0.78rem;">
+                                        <span class="me-2">Q.3: <strong>@p.StockQ3</strong></span>
+                                        <span>Q.6: <strong>@p.StockQ6</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                @if (p.TotalStock == 0)
+                                {
+                                    <span class="status-pill badge-status-cancelled">Hết hàng (0)</span>
+                                }
+                                else
+                                {
+                                    <span class="status-pill badge-status-pending">Còn @p.TotalStock</span>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-tags text-brand me-2"></i>Danh mục sản phẩm đang hoạt động</h6>
+                <a asp-action="Categories" class="small text-decoration-none fw-semibold">Sửa danh mục</a>
+            </div>
+            <div class="admin-card-body">
+                @foreach (var c in Model.Categories)
+                {
+                    <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom last-border-0">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="@c.ImageUrl" alt="@c.Name" class="rounded-2 border" style="width:38px;height:38px;object-fit:cover;" />
+                            <div>
+                                <div class="fw-semibold small">@c.Name</div>
+                                <div class="text-muted" style="font-size:0.76rem;">Mã: @c.Code</div>
+                            </div>
+                        </div>
+                        <span class="badge bg-cream text-dark border rounded-pill px-3 py-1">@c.ProductCount thiết kế</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
