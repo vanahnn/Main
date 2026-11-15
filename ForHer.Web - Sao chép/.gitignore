@@ -1,0 +1,24 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build
+bin/
+obj/
+
+# Local settings
+appsettings.Development.json
+.env
+.env.*
+
+# NuGet
+packages/
+
+# SQL Server
+*.mdf
+*.ldf
+
+# Temporary files
+*.tmp
+*.bak

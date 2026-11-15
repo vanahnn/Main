@@ -1,0 +1,164 @@
+﻿@using ForHer.Web.Models.Entities
+
+@{
+    ViewData["Title"] = "Thêm sản phẩm";
+
+    var categories = ViewBag.Categories as List<Category>
+        ?? new List<Category>();
+}
+
+<div class="container mt-4">
+
+    <h2>THÊM SẢN PHẨM MỚI</h2>
+
+    <form asp-controller="Products"
+          asp-action="Create"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label for="productName">Tên sản phẩm (*)</label>
+
+            <input type="text"
+                   id="productName"
+                   name="productName"
+                   value="@Context.Request.Form["productName"]"
+                   maxlength="200"
+                   required />
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="description">Mô tả sản phẩm</label>
+
+            <textarea id="description"
+                      name="description"
+                      rows="4">@Context.Request.Form["description"]</textarea>
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="price">Giá bán (VNĐ) (*)</label>
+
+            <input type="number"
+                   id="price"
+                   name="price"
+                   min="0.01"
+                   step="0.01"
+                   value="@Context.Request.Form["price"]"
+                   required />
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="stockQuantity">Số lượng tồn kho (*)</label>
+
+            <input type="number"
+                   id="stockQuantity"
+                   name="stockQuantity"
+                   min="0"
+                   step="1"
+                   value="@Context.Request.Form["stockQuantity"]"
+                   required />
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="categoryId">Danh mục (*)</label>
+
+            <select id="categoryId"
+                    name="categoryId"
+                    required>
+
+                <option value="">-- Chọn danh mục --</option>
+
+                @foreach (var category in categories)
+                {
+                    if (Context.Request.Form["categoryId"].ToString()
+                    == category.CategoryId.ToString())
+                    {
+                        <option value="@category.CategoryId" selected>
+                            @category.CategoryName
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="@category.CategoryId">
+                            @category.CategoryName
+                        </option>
+                    }
+                }
+            </select>
+        </div>
+
+        <br />
+
+        <div class="mb-3">
+            <label for="imageFile">Chọn hình ảnh sản phẩm</label>
+
+            <input type="file"
+                   id="imageFile"
+                   name="imageFile"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   onchange="previewProductImage(event)" />
+
+            @Html.ValidationMessage("imageFile")
+
+            <p>JPG, JPEG, PNG, WEBP. Tối đa 5 MB.</p>
+        </div>
+
+        <div class="mb-3">
+            <p>Xem trước hình ảnh:</p>
+
+            <img id="productPreview"
+                 alt="Ảnh xem trước"
+                 width="180"
+                 style="display:none; object-fit:cover;" />
+        </div>
+
+        <br />
+
+        <button type="submit">
+            Lưu sản phẩm
+        </button>
+
+        <a asp-controller="Products"
+           asp-action="Index">
+            Quay lại danh sách
+        </a>
+
+    </form>
+</div>
+
+<script>
+    function previewProductImage(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById("productPreview");
+
+        if (preview.dataset.objectUrl) {
+            URL.revokeObjectURL(preview.dataset.objectUrl);
+            delete preview.dataset.objectUrl;
+        }
+
+        if (!file) {
+            preview.removeAttribute("src");
+            preview.style.display = "none";
+            return;
+        }
+
+        const url = URL.createObjectURL(file);
+
+        preview.dataset.objectUrl = url;
+        preview.src = url;
+        preview.style.display = "block";
+    }
+</script>

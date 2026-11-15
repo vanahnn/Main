@@ -1,0 +1,170 @@
+@model List<CategoryVM>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý Danh mục Sản phẩm";
+    var editCat = ViewBag.EditCategory as CategoryVM;
+    bool isEdit = editCat != null;
+    string? keyword = ViewBag.Keyword as string;
+}
+
+<!-- Tiêu đề trang -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a asp-action="Index">Dashboard</a></li>
+                <li class="breadcrumb-item active">Quản lý danh mục</li>
+            </ol>
+        </nav>
+        <h4 class="fw-bold font-serif mb-0">Quản lý Danh mục Thời trang For Her</h4>
+    </div>
+    <a asp-action="Products" class="btn btn-outline-secondary rounded-pill px-3">
+        <i class="bi bi-box-seam me-1"></i>Sang trang Quản lý sản phẩm
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- CỘT TRÁI (4 CỘT): BIỂU MẪU NHẬP LIỆU THÊM / SỬA DANH MỤC -->
+    <div class="col-lg-4">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h6 class="fw-bold mb-0">
+                    <i class="bi @(isEdit ? "bi-pencil-square" : "bi-plus-circle-fill") text-brand me-2"></i>
+                    @(isEdit ? $"Chỉnh sửa danh mục: {editCat!.Name}" : "Thêm Danh mục mới")
+                </h6>
+                @if (isEdit)
+                {
+                    <a asp-action="Categories" class="btn btn-sm btn-light border">Tạo mới</a>
+                }
+            </div>
+            <div class="admin-card-body">
+                <form onsubmit="event.preventDefault(); showAdminToast('Đã lưu danh mục sản phẩm thành công!');">
+                    <div class="mb-3">
+                        <label class="admin-form-label">Mã danh mục <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" value="@(editCat?.Code ?? "DM-MOI")" placeholder="Ví dụ: DM-AODAI" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="admin-form-label">Tên danh mục <span class="text-danger">*</span></label>
+                        <input type="text" id="categoryNameInput" class="form-control" value="@(editCat?.Name ?? "")" placeholder="Ví dụ: Áo dài, Đầm công sở..." required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="admin-form-label">Đường dẫn thân thiện (Slug)</label>
+                        <input type="text" id="categorySlugInput" class="form-control bg-light" value="@(editCat?.Slug ?? "")" placeholder="ao-dai" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="admin-form-label">Hình ảnh đại diện danh mục</label>
+                        <select id="sampleImageSelect" class="form-select mb-2">
+                            @for (int i = 1; i <= 4; i++)
+                            {
+                                string img = $"/images/cat-{i}.png";
+                                <option value="@img" selected="@(editCat?.ImageUrl == img)">Ảnh danh mục mẫu #@i (@img)</option>
+                            }
+                        </select>
+                        <div class="d-flex align-items-center gap-3 p-2 rounded-3 bg-cream border">
+                            <img id="formImagePreview" src="@(editCat?.ImageUrl ?? "/images/cat-1.png")" alt="Preview"
+                                 class="rounded-2 border" style="width: 56px; height: 56px; object-fit: cover;" />
+                            <div class="small text-muted">Ảnh hiển thị ở mục "Danh mục nổi bật" ngoài trang chủ.</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="admin-form-label">Mô tả danh mục</label>
+                        <textarea class="form-control" rows="3" placeholder="Nhập mô tả ngắn cho danh mục...">@(editCat?.Description ?? "")</textarea>
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input" type="checkbox" id="catActiveSwitch" checked="@(editCat?.IsActive ?? true)" />
+                        <label class="form-check-label fw-semibold" for="catActiveSwitch">Hiển thị trên thanh Menu Storefront</label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-brand py-2 fw-semibold">
+                            <i class="bi bi-check2-circle me-1"></i>@(isEdit ? "Cập nhật danh mục" : "Thêm danh mục")
+                        </button>
+                        @if (isEdit)
+                        {
+                            <a asp-action="Categories" class="btn btn-light border py-2">Hủy chỉnh sửa</a>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- CỘT PHẢI (8 CỘT): BẢNG DỮ LIỆU DANH SÁCH DANH MỤC -->
+    <div class="col-lg-8">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-table text-brand me-2"></i>Danh sách Danh mục hiện có (@Model.Count)</h6>
+                </div>
+                <form asp-action="Categories" method="get" class="d-flex gap-2">
+                    <input type="text" name="q" value="@keyword" class="form-control form-control-sm" placeholder="Tìm tên hoặc mã danh mục..." />
+                    <button type="submit" class="btn btn-sm btn-brand px-3">Tìm</button>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">Ảnh</th>
+                            <th>Mã &amp; Tên danh mục</th>
+                            <th>Mô tả</th>
+                            <th class="text-center">Số SP</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <img src="@c.ImageUrl" alt="@c.Name" class="table-cat-thumb" />
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">@c.Name</div>
+                                    <div class="small text-muted">Mã: <strong>@c.Code</strong> • <code>/@c.Slug</code></div>
+                                </td>
+                                <td style="max-width: 250px;">
+                                    <div class="small text-muted">@c.Description</div>
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Products" asp-route-category="@c.Name" class="badge bg-cream text-brand border text-decoration-none px-3 py-2">
+                                        @c.ProductCount SP
+                                    </a>
+                                </td>
+                                <td>
+                                    @if (c.IsActive)
+                                    {
+                                        <span class="status-pill badge-status-completed">Hiển thị</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-pill badge-status-cancelled">Đang ẩn</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a asp-action="Categories" asp-route-editId="@c.Id" class="btn btn-sm btn-light border" title="Sửa danh mục">
+                                            <i class="bi bi-pencil-square text-primary"></i> Sửa
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-light border text-danger"
+                                                onclick="showAdminToast('Chỉ cho phép xóa danh mục khi chưa có sản phẩm phụ thuộc (Ràng buộc 3NF).')"
+                                                title="Xóa danh mục">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,211 @@
+﻿@model ForHer.Web.Models.ViewModels.CartVM
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<div class="container mt-4">
+
+    <h2>GIỎ HÀNG CỦA BẠN</h2>
+
+    <hr />
+
+    <!-- Thông báo thành công -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <!-- Thông báo lỗi -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Giỏ hàng trống -->
+    @if (!Model.Items.Any())
+    {
+        <p>Giỏ hàng của bạn hiện đang trống.</p>
+
+        <a asp-controller="Products"
+           asp-action="Index"
+           class="btn btn-primary">
+            Tiếp tục mua sắm
+        </a>
+    }
+    else
+    {
+        <!-- Danh sách sản phẩm trong giỏ -->
+        <table class="table table-bordered">
+
+            <thead>
+                <tr>
+                    <th>Hình ảnh</th>
+                    <th>Sản phẩm</th>
+                    <th>Size</th>
+                    <th>Màu</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <!-- Hình ảnh -->
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl"
+                                     alt="@item.ProductName"
+                                     width="70" />
+                            }
+                            else
+                            {
+                                <span>Chưa có ảnh</span>
+                            }
+                        </td>
+
+                        <!-- Tên sản phẩm -->
+                        <td>@item.ProductName</td>
+
+                        <!-- Size -->
+                        <td>@(item.Size ?? "-")</td>
+
+                        <!-- Màu -->
+                        <td>@(item.Color ?? "-")</td>
+
+                        <!-- Đơn giá -->
+                        <td>@item.Price.ToString("N0") đ</td>
+
+                        <!-- Cập nhật số lượng -->
+                        <td>
+                            <form asp-controller="Cart"
+                                  asp-action="Update"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="productId"
+                                       value="@item.ProductId" />
+
+                                <input type="hidden"
+                                       name="size"
+                                       value="@item.Size" />
+
+                                <input type="hidden"
+                                       name="color"
+                                       value="@item.Color" />
+
+                                <input type="number"
+                                       name="quantity"
+                                       value="@item.Quantity"
+                                       min="1"
+                                       style="width:65px"
+                                       required />
+
+                                <button type="submit">
+                                    Cập nhật
+                                </button>
+                            </form>
+                        </td>
+
+                        <!-- Thành tiền -->
+                        <td>
+                            @item.TotalPrice.ToString("N0") đ
+                        </td>
+
+                        <!-- Xóa sản phẩm -->
+                        <td>
+                            <form asp-controller="Cart"
+                                  asp-action="Remove"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="productId"
+                                       value="@item.ProductId" />
+
+                                <input type="hidden"
+                                       name="size"
+                                       value="@item.Size" />
+
+                                <input type="hidden"
+                                       name="color"
+                                       value="@item.Color" />
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+                                    Xóa
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+        <!-- Tổng số lượng -->
+        <h4>
+            Tổng số lượng:
+            @Model.TotalQuantity
+        </h4>
+
+        <!-- Tổng tiền -->
+        <h3>
+            Tổng tiền:
+            @Model.TotalAmount.ToString("N0") đ
+        </h3>
+
+        <hr />
+
+        <!-- Kiểm tra trước khi đặt hàng -->
+        <form asp-controller="Cart"
+              asp-action="ValidateCheckout"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <button type="submit"
+                    class="btn btn-success">
+                Kiểm tra trước khi đặt hàng
+            </button>
+        </form>
+
+        <br />
+
+        <!-- Xóa toàn bộ giỏ hàng -->
+        <form asp-controller="Cart"
+              asp-action="Clear"
+              method="post"
+              onsubmit="return confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?');">
+
+            @Html.AntiForgeryToken()
+
+            <button type="submit"
+                    class="btn btn-danger">
+                Xóa toàn bộ giỏ hàng
+            </button>
+        </form>
+
+        <br />
+
+        <!-- Tiếp tục mua sắm -->
+        <a asp-controller="Products"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Tiếp tục mua sắm
+        </a>
+    }
+
+</div>
