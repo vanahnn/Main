@@ -1,0 +1,276 @@
+@model ForHer.Web.Areas.Admin.Models.OrderListFilterVM
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<!-- 1. THẺ THỐNG KÊ NHANH THEO TRẠNG THÁI -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-2">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Tổng đơn hàng</div>
+                        <div class="fs-4 fw-bold text-dark">@Model.TotalOrders</div>
+                    </div>
+                    <div class="fs-3 text-secondary"><i class="bi bi-receipt-cutoff"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Chờ xác nhận</div>
+                        <div class="fs-4 fw-bold text-warning">@Model.PendingCount</div>
+                    </div>
+                    <div class="fs-3 text-warning"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="card border-0 shadow-sm h-100 border-start border-info border-4">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Đang xử lý</div>
+                        <div class="fs-4 fw-bold text-info">@Model.ProcessingCount</div>
+                    </div>
+                    <div class="fs-3 text-info"><i class="bi bi-box-seam"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Đang giao</div>
+                        <div class="fs-4 fw-bold text-primary">@Model.ShippingCount</div>
+                    </div>
+                    <div class="fs-3 text-primary"><i class="bi bi-truck"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Hoàn thành</div>
+                        <div class="fs-4 fw-bold text-success">@Model.CompletedCount</div>
+                    </div>
+                    <div class="fs-3 text-success"><i class="bi bi-check2-circle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Doanh thu</div>
+                        <div class="fs-6 fw-bold" style="color:#e75480">@Model.TotalRevenue.ToString("N0") ₫</div>
+                    </div>
+                    <div class="fs-3" style="color:#e75480"><i class="bi bi-cash-stack"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. BỘ LỌC THEO MÃ ĐƠN / NGÀY ĐẶT / TRẠNG THÁI -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-semibold"><i class="bi bi-funnel me-2 text-danger"></i>Bộ lọc tìm kiếm đơn hàng</span>
+        <div class="d-flex flex-wrap gap-1">
+            <a asp-action="Index"
+               class="btn btn-sm @(string.IsNullOrEmpty(Model.Status) ? "btn-dark" : "btn-outline-secondary")">
+                Tất cả (@Model.TotalOrders)
+            </a>
+            @foreach (var st in ForHer.Web.Areas.Admin.Models.OrderListFilterVM.AllStatuses)
+            {
+                var isActive = string.Equals(Model.Status, st, StringComparison.OrdinalIgnoreCase);
+                <a asp-action="Index"
+                   asp-route-status="@st"
+                   asp-route-keyword="@Model.Keyword"
+                   asp-route-fromDate="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-toDate="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                   class="btn btn-sm @(isActive ? "btn-danger" : "btn-outline-secondary")">
+                    @st
+                </a>
+            }
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" asp-area="Admin" asp-controller="Orders" asp-action="Index" class="row g-3 align-items-end">
+            <div class="col-md-4 col-lg-3">
+                <label class="form-label small fw-medium text-muted">Mã đơn / Khách hàng / SĐT</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                    <input type="text" name="keyword" value="@Model.Keyword" class="form-control"
+                           placeholder="VD: FH-2026..., tên hoặc SĐT" />
+                </div>
+            </div>
+
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label small fw-medium text-muted">Trạng thái đơn</label>
+                <select name="status" class="form-select">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    @foreach (var st in ForHer.Web.Areas.Admin.Models.OrderListFilterVM.AllStatuses)
+                    {
+                        <option value="@st" selected="@(string.Equals(Model.Status, st, StringComparison.OrdinalIgnoreCase))">@st</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label small fw-medium text-muted">Hình thức nhận</label>
+                <select name="deliveryType" class="form-select">
+                    <option value="">-- Tất cả hình thức --</option>
+                    <option value="Giao hàng tận nơi" selected="@(Model.DeliveryType == "Giao hàng tận nơi")">Giao hàng tận nơi</option>
+                    <option value="Nhận tại Showroom" selected="@(Model.DeliveryType == "Nhận tại Showroom")">Nhận tại Showroom</option>
+                </select>
+            </div>
+
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label small fw-medium text-muted">Từ ngày</label>
+                <input type="date" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+            </div>
+
+            <div class="col-md-4 col-lg-2">
+                <label class="form-label small fw-medium text-muted">Đến ngày</label>
+                <input type="date" name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+            </div>
+
+            <div class="col-md-4 col-lg-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary w-100" title="Lọc đơn hàng">
+                    <i class="bi bi-funnel-fill"></i> Lọc
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary" title="Xóa bộ lọc">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 3. BẢNG DANH SÁCH ĐƠN HÀNG -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">
+            <i class="bi bi-list-ul me-2"></i>Danh sách đơn hàng
+            <span class="badge bg-secondary ms-1">@Model.Orders.Count đơn</span>
+        </span>
+        <span class="text-muted small">Nhấn vào <strong>Chi tiết</strong> để xem thông tin sản phẩm & lịch sử xử lý</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã đơn hàng</th>
+                    <th>Ngày đặt</th>
+                    <th>Khách hàng & Liên hệ</th>
+                    <th>Sản phẩm</th>
+                    <th>Giao nhận & Thanh toán</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Orders.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            Không tìm thấy đơn hàng nào khớp với điều kiện lọc.
+                        </td>
+                    </tr>
+                }
+                @foreach (var order in Model.Orders)
+                {
+                    var itemCount = order.OrderDetails?.Sum(d => d.Quantity) ?? 0;
+                    var firstItem = order.OrderDetails?.FirstOrDefault();
+                    var badgeClass = order.Status switch
+                    {
+                        "Chờ xác nhận" => "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+                        "Đã xác nhận" => "bg-info-subtle text-info-emphasis border border-info-subtle",
+                        "Đang xử lý" => "bg-primary-subtle text-primary-emphasis border border-primary-subtle",
+                        "Đang giao" => "bg-primary text-white",
+                        "Hoàn thành" => "bg-success-subtle text-success-emphasis border border-success-subtle",
+                        "Đã hủy" => "bg-danger-subtle text-danger-emphasis border border-danger-subtle",
+                        _ => "bg-secondary-subtle text-secondary"
+                    };
+
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@order.Id" class="fw-bold text-decoration-none" style="color:#e75480">
+                                #@order.OrderCode
+                            </a>
+                        </td>
+                        <td>
+                            <div class="fw-medium">@order.OrderDate.ToString("dd/MM/yyyy")</div>
+                            <div class="text-muted small">@order.OrderDate.ToString("HH:mm")</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@order.CustomerName</div>
+                            <div class="text-muted small">
+                                <i class="bi bi-telephone me-1"></i>@order.Phone
+                            </div>
+                            <div class="text-muted small text-truncate" style="max-width: 220px;" title="@order.ShippingAddress">
+                                <i class="bi bi-geo-alt me-1"></i>@order.ShippingAddress
+                            </div>
+                        </td>
+                        <td>
+                            @if (firstItem != null)
+                            {
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="@(string.IsNullOrEmpty(firstItem.ImageUrl) ? "/images/product-1.png" : firstItem.ImageUrl)"
+                                         alt="@firstItem.ProductName" class="thumb-sm border" />
+                                    <div>
+                                        <div class="fw-medium text-truncate" style="max-width: 180px;">@firstItem.ProductName</div>
+                                        <div class="text-muted small">
+                                            Size @firstItem.Size · @firstItem.ColorName
+                                            @if (order.OrderDetails!.Count > 1)
+                                            {
+                                                <span class="badge bg-light text-dark border ms-1">+@(order.OrderDetails.Count - 1) món khác</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">@itemCount sản phẩm</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="small fw-medium">@order.DeliveryType</div>
+                            <span class="badge bg-light text-dark border">@order.PaymentMethod</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="fw-bold text-dark">@order.TotalAmount.ToString("N0") ₫</div>
+                            <div class="text-muted small">@itemCount SP</div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge rounded-pill px-3 py-2 @badgeClass">@order.Status</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
