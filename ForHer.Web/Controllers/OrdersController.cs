@@ -3,6 +3,7 @@ using ForHer.Web.Models;
 using ForHer.Web.Models.ViewModels;
 using ForHer.Web.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ForHer.Web.Controllers;
 
@@ -100,7 +101,61 @@ public class OrdersController : Controller
             });
         }
 
-        // 4. Lưu vào Database (nếu DB đang chạy)
+        // 4. Tìm hoặc tạo hồ sơ Khách hàng theo số điện thoại (khách quen được tái sử dụng)
+        var phone = model.Phone.Trim();
+        var customer = await _dbContext.Customers.FirstOrDefaultAsync(c => c.Phone == phone);
+        if (customer == null)
+        {
+            customer = new Customer
+            {
+                FullName = model.FullName.Trim(),
+                Phone = phone,
+                Email = string.IsNullOrWhiteSpace(model.Email) ? null : model.Email.Trim(),
+                IsActive = true,
+                CreatedAt = DateTime.Now
+            };
+            _dbContext.Customers.Add(customer);
+        }
+        else
+        {
+            // Cập nhật lại thông tin mới nhất của khách quen
+            customer.FullName = model.FullName.Trim();
+            if (!string.IsNullOrWhiteSpace(model.Email))
+            {
+                customer.Email = model.Email.Trim();
+            }
+        }
+
+        // 5. Lưu địa chỉ nhận hàng vào sổ địa chỉ (chỉ khi giao hàng tận nơi, tránh trùng lặp)
+        if (model.DeliveryType == "GiaoHang")
+        {
+            var street = model.Address.Trim();
+            var city = model.City.Trim();
+            var district = string.IsNullOrWhiteSpace(model.District) ? null : model.District.Trim();
+
+            var addressExists = customer.Id != 0 && await _dbContext.Addresses.AnyAsync(a =>
+                a.CustomerId == customer.Id && a.StreetAddress == street && a.City == city);
+
+            if (!addressExists)
+            {
+                var hasAnyAddress = customer.Id != 0 && await _dbContext.Addresses.AnyAsync(a => a.CustomerId == customer.Id);
+                customer.Addresses.Add(new Address
+                {
+                    ReceiverName = model.FullName.Trim(),
+                    Phone = phone,
+                    StreetAddress = street,
+                    District = district,
+                    City = city,
+                    IsDefault = !hasAnyAddress,
+                    CreatedAt = DateTime.Now
+                });
+            }
+        }
+
+        // 6. Gắn đơn hàng với khách hàng vừa tìm/tạo
+        order.Customer = customer;
+
+        // 7. Lưu vào Database (nếu DB đang chạy)
         try
         {
             _dbContext.Orders.Add(order);
