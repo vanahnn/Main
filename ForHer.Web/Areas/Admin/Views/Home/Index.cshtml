@@ -6,14 +6,14 @@
 <!-- KPI Cards: Doanh thu & Chỉ số chính -->
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
-        <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #e75480 !important;">
+        <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #A6211A !important;">
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <div class="text-muted small fw-semibold text-uppercase">Tổng doanh thu</div>
-                        <div class="fs-4 fw-bold text-dark mt-1">@Model.TotalRevenue.ToString("N0") ₫</div>
+                        <div class="fs-4 fw-bold mt-1" style="color: #A6211A;">@Model.TotalRevenue.ToString("N0") ₫</div>
                     </div>
-                    <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="background: rgba(231,84,128,0.12); color: #e75480; width: 50px; height: 50px;">
+                    <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="background: rgba(166, 33, 26, 0.12); color: #A6211A; width: 50px; height: 50px;">
                         <i class="bi bi-cash-stack fs-4"></i>
                     </div>
                 </div>
@@ -316,8 +316,8 @@
                 datasets: [{
                     label: 'Doanh thu (VNĐ)',
                     data: chartRevenues,
-                    backgroundColor: 'rgba(231, 84, 128, 0.75)',
-                    borderColor: '#e75480',
+                    backgroundColor: 'rgba(166, 33, 26, 0.75)',
+                    borderColor: '#A6211A',
                     borderWidth: 1.5,
                     borderRadius: 6
                 }]

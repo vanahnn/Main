@@ -20,48 +20,48 @@
     <div class="col-6 col-lg-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <div class="text-muted small">Tổng đơn</div>
-                <div class="fs-4 fw-bold">@Model.TotalOrders</div>
+                <div class="text-muted fw-semibold" style="font-size: 0.95rem;">Tổng đơn</div>
+                <div class="fs-3 fw-bold mt-1">@Model.TotalOrders</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <div class="text-muted small">Chờ xác nhận</div>
-                <div class="fs-4 fw-bold text-warning">@Model.PendingCount</div>
+                <div class="text-muted fw-semibold" style="font-size: 0.95rem;">Chờ xác nhận</div>
+                <div class="fs-3 fw-bold text-warning mt-1">@Model.PendingCount</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <div class="text-muted small">Đang xử lý</div>
-                <div class="fs-4 fw-bold text-info">@Model.ProcessingCount</div>
+                <div class="text-muted fw-semibold" style="font-size: 0.95rem;">Đang xử lý</div>
+                <div class="fs-3 fw-bold text-info mt-1">@Model.ProcessingCount</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <div class="text-muted small">Đang giao</div>
-                <div class="fs-4 fw-bold text-primary">@Model.ShippingCount</div>
+                <div class="text-muted fw-semibold" style="font-size: 0.95rem;">Đang giao</div>
+                <div class="fs-3 fw-bold text-primary mt-1">@Model.ShippingCount</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-2">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <div class="text-muted small">Hoàn thành</div>
-                <div class="fs-4 fw-bold text-success">@Model.CompletedCount</div>
+                <div class="text-muted fw-semibold" style="font-size: 0.95rem;">Hoàn thành</div>
+                <div class="fs-3 fw-bold text-success mt-1">@Model.CompletedCount</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-2">
-        <div class="card border-0 shadow-sm h-100">
+        <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #A6211A !important;">
             <div class="card-body">
-                <div class="text-muted small">Doanh thu</div>
-                <div class="fs-5 fw-bold text-danger">@Model.Revenue.ToString("N0") ₫</div>
+                <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.9rem;">Doanh thu</div>
+                <div class="fs-4 fw-bold mt-1" style="color: #A6211A;">@Model.Revenue.ToString("N0") ₫</div>
             </div>
         </div>
     </div>
@@ -89,8 +89,8 @@
                 <label class="form-label small fw-semibold mb-1">Kho xuất hàng</label>
                 <select name="showroom" class="form-select">
                     <option value="">-- Tất cả kho --</option>
-                    <option value="Q3" selected="@(Model.Showroom == "Q3")">Showroom Quận 3</option>
-                    <option value="Q6" selected="@(Model.Showroom == "Q6")">Showroom Quận 6</option>
+                    <option value="Q3" selected="@(Model.Showroom == "Q3")">Showroom Q3 (Võ Văn Tần)</option>
+                    <option value="Q6" selected="@(Model.Showroom == "Q6")">Showroom Q6 (Hậu Giang)</option>
                 </select>
             </div>
             <div class="col-md-2">
@@ -122,7 +122,7 @@
                     <th>Ngày đặt</th>
                     <th>Khách hàng</th>
                     <th class="text-center">Sản phẩm</th>
-                    <th>Giao nhận &amp; Kho</th>
+                    <th>Giao nhận &amp; Kho xuất</th>
                     <th class="text-end">Tổng tiền</th>
                     <th class="text-center">Trạng thái</th>
                     <th class="text-end" style="min-width:140px;">Thao tác</th>
@@ -137,38 +137,53 @@
                 {
                     <tr>
                         <td>
-                            <code class="fw-semibold fs-6">@o.OrderCode</code>
+                            <a asp-action="Details" asp-route-id="@o.Id" class="text-decoration-none">
+                                <code class="fw-bold" style="color: #A6211A; font-size: 1.05rem;">@o.OrderCode</code>
+                            </a>
                             @if (o.IsStockDeducted)
                             {
-                                <div class="badge bg-success-subtle text-success p-1 mt-1" style="font-size:0.7rem;"><i class="bi bi-check2"></i> Đã trừ kho</div>
+                                <div class="badge bg-success-subtle text-success p-1 mt-1 d-inline-block" style="font-size:0.75rem;"><i class="bi bi-check2"></i> Đã trừ kho</div>
                             }
                         </td>
-                        <td class="small text-muted">@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-muted" style="font-size: 0.95rem;">@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>
-                            <div class="fw-semibold">@o.CustomerName</div>
-                            <div class="small text-muted"><i class="bi bi-telephone me-1"></i>@o.Phone</div>
+                            <div class="fw-semibold" style="font-size: 1.05rem;">@o.CustomerName</div>
+                            <div class="text-muted" style="font-size: 0.95rem;"><i class="bi bi-telephone me-1"></i>@o.Phone</div>
                         </td>
                         <td class="text-center">
-                            <span class="badge bg-secondary-subtle text-secondary">@o.OrderDetails.Count món</span>
+                            <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.88rem;">@o.OrderDetails.Count món</span>
                         </td>
-                        <td class="small">
-                            <div>@o.DeliveryType</div>
-                            <div class="text-muted"><i class="bi bi-shop me-1"></i>Kho: @(o.ShowroomCode == "Q6" ? "Showroom Q6" : "Showroom Q3")</div>
-                            <div class="text-muted"><i class="bi bi-credit-card me-1"></i>@o.PaymentMethod</div>
+                        <td>
+                            <div class="fw-medium mb-1" style="font-size: 0.98rem;">@o.DeliveryType</div>
+                            <div class="mb-1">
+                                @if (o.ShowroomCode == "Q6")
+                                {
+                                    <span class="badge" style="background:#FFF3CD; color:#856404; border:1px solid #FFEEBA; font-size:0.85rem;">
+                                        <i class="bi bi-shop me-1 text-warning"></i>Kho Q6 (Hậu Giang)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge" style="background:#FBF4F4; color:#A6211A; border:1px solid #F5D3D0; font-size:0.85rem;">
+                                        <i class="bi bi-shop me-1 text-danger"></i>Kho Q3 (Võ Văn Tần)
+                                    </span>
+                                }
+                            </div>
+                            <div class="text-muted" style="font-size: 0.92rem;"><i class="bi bi-credit-card me-1"></i>@o.PaymentMethod</div>
                         </td>
-                        <td class="text-end fw-semibold text-danger">@o.TotalAmount.ToString("N0") ₫</td>
+                        <td class="text-end fw-bold" style="color: #A6211A; font-size: 1.15rem;">@o.TotalAmount.ToString("N0") ₫</td>
                         <td class="text-center">
-                            <span class="badge @StatusBadge(o.Status) fs-7">@o.Status</span>
+                            <span class="badge @StatusBadge(o.Status)" style="font-size: 0.92rem; padding: 0.45em 0.8em;">@o.Status</span>
                         </td>
                         <td class="text-end">
-                            <div class="btn-group btn-group-sm">
-                                <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@o.Id" title="Chi tiết"><i class="bi bi-eye"></i></a>
-                                <a class="btn btn-outline-secondary" asp-action="Print" asp-route-id="@o.Id" target="_blank" title="In phiếu giao / Hóa đơn"><i class="bi bi-printer"></i></a>
+                            <div class="btn-group">
+                                <a class="btn btn-outline-secondary btn-sm" asp-action="Details" asp-route-id="@o.Id" title="Chi tiết" style="font-size: 1rem; padding: 0.4rem 0.75rem;"><i class="bi bi-eye"></i></a>
+                                <a class="btn btn-outline-secondary btn-sm" asp-action="Print" asp-route-id="@o.Id" target="_blank" title="In phiếu giao / Hóa đơn" style="font-size: 1rem; padding: 0.4rem 0.75rem;"><i class="bi bi-printer"></i></a>
                                 @if (o.Status == "Chờ xác nhận")
                                 {
                                     <form asp-action="QuickConfirm" asp-route-id="@o.Id" method="post" class="d-inline" onsubmit="return confirm('Xác nhận duyệt đơn @o.OrderCode và trừ kho?');">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-outline-success" title="Duyệt đơn nhanh"><i class="bi bi-check-lg"></i></button>
+                                        <button type="submit" class="btn btn-outline-success btn-sm" title="Duyệt đơn nhanh" style="font-size: 1rem; padding: 0.4rem 0.75rem;"><i class="bi bi-check-lg"></i></button>
                                     </form>
                                 }
                             </div>

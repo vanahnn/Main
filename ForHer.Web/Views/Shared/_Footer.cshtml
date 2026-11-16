@@ -1,56 +1,58 @@
-<footer class="site-footer mt-5">
-    <div class="container py-5">
-        <div class="row g-4 gy-5">
-            <div class="col-lg-4 col-md-6">
-                <div class="footer-brand mb-3">For Her<span class="brand-dot">.</span></div>
-                <p class="footer-desc mb-3">
-                    Thương hiệu thời trang nữ thanh lịch, tôn vinh nét đẹp dịu dàng và tự tin của người phụ nữ hiện đại.
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <a asp-controller="Home" asp-action="Index" class="footer-logo">For Her<span>.</span></a>
+                <p class="footer-desc">
+                    Thương hiệu thời trang thiết kế nữ cao cấp dành cho người phụ nữ hiện đại, thanh lịch và tự tin trong từng khoảnh khắc cuộc sống.
                 </p>
-                <div class="d-flex gap-2">
-                    <span class="pay-badge"><i class="bi bi-cash-coin me-1"></i>COD</span>
-                    <span class="pay-badge"><i class="bi bi-wallet2 me-1"></i>Ví MoMo</span>
+                <div class="footer-socials">
+                    <a href="https://facebook.com" target="_blank" rel="noopener" title="Facebook"><i class="bi bi-facebook"></i></a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener" title="Instagram"><i class="bi bi-instagram"></i></a>
+                    <a href="https://tiktok.com" target="_blank" rel="noopener" title="TikTok"><i class="bi bi-tiktok"></i></a>
                 </div>
             </div>
-            <div class="col-6 col-lg-2 col-md-3">
-                <h6 class="footer-heading">Mua sắm</h6>
-                <ul class="list-unstyled footer-links">
-                    <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+
+            <div>
+                <div class="footer-title">Về Chúng Tôi</div>
+                <ul class="footer-links">
+                    <li><a asp-controller="Home" asp-action="Index">Giới thiệu For Her</a></li>
                     <li><a asp-controller="Product" asp-action="Index">Tất cả sản phẩm</a></li>
-                    @foreach (var c in MockData.Categories)
-                    {
-                        <li><a asp-controller="Product" asp-action="Index" asp-route-category="@c.Name">@c.Name</a></li>
-                    }
+                    <li><a asp-controller="Product" asp-action="Index" asp-route-category="Áo dài">Bộ sưu tập Áo Dài</a></li>
+                    <li><a href="#services-block">Hệ thống Showroom</a></li>
                 </ul>
             </div>
-            <div class="col-6 col-lg-3 col-md-3">
-                <h6 class="footer-heading">Hỗ trợ khách hàng</h6>
-                <ul class="list-unstyled footer-links">
-                    <li><a href="#">Chính sách đổi trả (7 ngày)</a></li>
-                    <li><a href="#">Chính sách vận chuyển</a></li>
-                    <li><a href="#">Miễn phí giao đơn từ 500.000 ₫</a></li>
-                    <li><a href="#">Tra cứu đơn hàng</a></li>
+
+            <div>
+                <div class="footer-title">Chính Sách Khách Hàng</div>
+                <ul class="footer-links">
+                    <li><a href="#">Chính sách đổi trả trong 7 ngày</a></li>
+                    <li><a href="#">Chính sách vận chuyển toàn quốc</a></li>
+                    <li><a href="#">Miễn phí giao hàng từ 500.000₫</a></li>
+                    <li><a href="#">Bảng hướng dẫn chọn size chuẩn</a></li>
                 </ul>
             </div>
-            <div class="col-lg-3 col-md-6">
-                <h6 class="footer-heading">Hệ thống Showroom</h6>
-                <div class="showroom-info mb-2">
-                    <i class="bi bi-geo-alt-fill text-brand-soft me-2"></i>
-                    <div>
-                        <strong class="d-block text-white">Showroom Quận 3</strong>
-                        <span>TP. Hồ Chí Minh · 09:00 – 21:30</span>
-                    </div>
-                </div>
-                <div class="showroom-info">
-                    <i class="bi bi-geo-alt-fill text-brand-soft me-2"></i>
-                    <div>
-                        <strong class="d-block text-white">Showroom Quận 6</strong>
-                        <span>TP. Hồ Chí Minh · 09:00 – 21:30</span>
-                    </div>
-                </div>
+
+            <div>
+                <div class="footer-title">Hệ Thống Showroom TP.HCM</div>
+                <p class="footer-showroom-item">
+                    <i class="bi bi-geo-alt-fill text-brand me-1"></i>
+                    <strong>Showroom Quận 3:</strong> 128 Võ Văn Tần, P. Võ Thị Sáu, Q.3
+                </p>
+                <p class="footer-showroom-item">
+                    <i class="bi bi-geo-alt-fill text-brand me-1"></i>
+                    <strong>Showroom Quận 6:</strong> 45 Hậu Giang, Phường 2, Q.6
+                </p>
+                <p class="footer-showroom-item">
+                    <i class="bi bi-telephone-fill text-brand me-1"></i>
+                    <strong>Hotline:</strong> 1900 6868 (8:30 - 22:00 hàng ngày)
+                </p>
             </div>
         </div>
-    </div>
-    <div class="footer-bottom text-center py-3">
-        &copy; 2026 <strong>For Her</strong>. Thời trang nữ &amp; Hệ thống quản lý đơn hàng đa chi nhánh.
+
+        <div class="footer-bottom">
+            <div>&copy; 2026 <strong>For Her Fashion</strong>. Tôn vinh nét đẹp thanh lịch phụ nữ Việt.</div>
+            <div>Bố cục thiết kế Hagoo &bull; Tone màu nhận diện thương hiệu For Her</div>
+        </div>
     </div>
 </footer>

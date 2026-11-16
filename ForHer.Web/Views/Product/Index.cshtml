@@ -7,10 +7,10 @@
 }
 
 <!-- Header danh mục -->
-<section class="page-banner border-bottom">
-    <div class="container py-4">
+<section class="page-banner">
+    <div class="container">
         <nav aria-label="breadcrumb">
-            <ol class="breadcrumb mb-2">
+            <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
                 <li class="breadcrumb-item @(string.IsNullOrEmpty(category) ? "active" : "")">
                     @if (string.IsNullOrEmpty(category))
@@ -28,27 +28,28 @@
                 }
             </ol>
         </nav>
-        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
             <div>
-                <h1 class="page-banner-title mb-1">@(string.IsNullOrEmpty(category) ? "Tất cả sản phẩm" : category)</h1>
+                <h1 class="page-banner-title">@(string.IsNullOrEmpty(category) ? "Tất Cả Sản Phẩm" : category)</h1>
                 @if (!string.IsNullOrEmpty(keyword))
                 {
-                    <p class="text-muted mb-0">Kết quả tìm kiếm cho từ khóa: <strong class="text-dark">“@keyword”</strong></p>
+                    <p class="page-banner-desc">Kết quả tìm kiếm cho từ khóa: <strong class="text-dark">“@keyword”</strong></p>
                 }
                 else
                 {
-                    <p class="text-muted mb-0">Thiết kế tinh tế, cập nhật tồn kho trực tiếp theo từng showroom.</p>
+                    <p class="page-banner-desc">Thiết kế tinh tế, chất liệu cao cấp, cập nhật tồn kho trực tiếp theo từng showroom.</p>
                 }
             </div>
-            <span class="count-pill">@Model.Count sản phẩm</span>
+            <span class="count-pill">@Model.Count thiết kế</span>
         </div>
     </div>
 </section>
 
-<div class="container my-5">
-    <div class="row g-4 g-lg-5">
+<div class="container my-4 my-md-5">
+    <div class="row g-4 g-lg-4 g-xl-5">
+        <!-- Sidebar Bộ lọc bên trái (Cân đối, thoáng mắt) -->
         <aside class="col-lg-3">
-            <div class="filter-box">
+            <div class="filter-box shadow-sm">
                 <div class="filter-group">
                     <h6 class="filter-heading">Danh mục</h6>
                     <ul class="list-unstyled filter-cat-list mb-0">
@@ -117,18 +118,19 @@
                     </div>
                 </div>
 
-                <button type="button" class="btn btn-brand w-100 py-2 rounded-pill fw-medium mt-2">
+                <button type="button" class="btn btn-brand w-100 py-2 rounded-1 fw-semibold mt-2" style="font-size: 16px;">
                     Áp dụng bộ lọc
                 </button>
             </div>
         </aside>
 
+        <!-- Lưới sản phẩm bên phải (Cân đối đều tăm tắp) -->
         <section class="col-lg-9">
             <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom flex-wrap gap-2">
-                <div class="text-muted">Hiển thị <strong>@Model.Count</strong> thiết kế phù hợp</div>
+                <div class="catalog-subbar">Hiển thị <strong>@Model.Count</strong> thiết kế phù hợp</div>
                 <div class="d-flex align-items-center gap-2">
-                    <label for="sortSelect" class="text-muted small mb-0 text-nowrap">Sắp xếp:</label>
-                    <select id="sortSelect" class="form-select form-select-sm rounded-pill px-3">
+                    <label for="sortSelect" class="catalog-sort-label mb-0 text-nowrap">Sắp xếp:</label>
+                    <select id="sortSelect" class="catalog-sort-select">
                         <option value="newest" selected>Mới nhất</option>
                         <option value="price_asc">Giá tăng dần</option>
                         <option value="price_desc">Giá giảm dần</option>
@@ -138,11 +140,11 @@
 
             @if (Model.Count == 0)
             {
-                <div class="empty-state text-center py-5 px-3 rounded-4 bg-cream">
+                <div class="empty-state text-center py-5 px-3 rounded-2 bg-cream">
                     <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
-                    <h5>Chưa tìm thấy sản phẩm phù hợp</h5>
-                    <p class="text-muted mb-3">Bạn hãy thử tìm bằng từ khóa khác hoặc xem toàn bộ bộ sưu tập của For Her nhé.</p>
-                    <a asp-action="Index" class="btn btn-brand-pill">Xem tất cả sản phẩm</a>
+                    <h5 style="font-size: 18px; font-weight: 600;">Chưa tìm thấy sản phẩm phù hợp</h5>
+                    <p class="text-muted mb-3" style="font-size: 15px;">Bạn hãy thử tìm bằng từ khóa khác hoặc xem toàn bộ bộ sưu tập của For Her nhé.</p>
+                    <a asp-action="Index" class="btn-hagoo-minimal">Xem tất cả sản phẩm</a>
                 </div>
             }
             else
@@ -150,18 +152,17 @@
                 <div class="row g-3 g-md-4">
                     @foreach (var p in Model)
                     {
-                        <div class="col-6 col-md-4 col-xl-3"><partial name="_ProductCard" model="p" /></div>
+                        <div class="col-6 col-md-6 col-xl-4"><partial name="_ProductCard" model="p" /></div>
                     }
                 </div>
             }
 
             <nav class="mt-5" aria-label="Phân trang">
-                <ul class="pagination justify-content-center gap-1">
-                    <li class="page-item disabled"><a class="page-link rounded-circle" href="#"><i class="bi bi-chevron-left"></i></a></li>
-                    <li class="page-item active"><a class="page-link rounded-circle" href="#">1</a></li>
-                    <li class="page-item"><a class="page-link rounded-circle" href="#">2</a></li>
-                    <li class="page-item"><a class="page-link rounded-circle" href="#">3</a></li>
-                    <li class="page-item"><a class="page-link rounded-circle" href="#"><i class="bi bi-chevron-right"></i></a></li>
+                <ul class="pagination justify-content-center gap-2">
+                    <li class="page-item disabled"><a class="page-link rounded-1" href="#"><i class="bi bi-chevron-left"></i></a></li>
+                    <li class="page-item active"><a class="page-link rounded-1" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link rounded-1" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link rounded-1" href="#"><i class="bi bi-chevron-right"></i></a></li>
                 </ul>
             </nav>
         </section>

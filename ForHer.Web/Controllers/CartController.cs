@@ -26,6 +26,12 @@ public class CartController : Controller
     {
         await _cartService.AddItemAsync(productId, size ?? "M", color ?? "Hồng pastel", quantity);
 
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest" || 
+            Request.Headers.Accept.ToString().Contains("application/json"))
+        {
+            return Json(new { success = true, count = _cartService.GetCartCount(), message = "Thêm vào giỏ hàng thành công!" });
+        }
+
         if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
             return Redirect(returnUrl);

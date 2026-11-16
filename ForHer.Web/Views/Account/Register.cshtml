@@ -1,0 +1,569 @@
+@model ForHer.Web.Models.ViewModels.RegisterVM
+@{
+    Layout = null;
+    ViewData["Title"] = "Đăng ký thành viên VIP";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FOR HER PRIVILEGE CLUB</title>
+
+    <!-- Google Fonts: Playfair Display (Branding) + Montserrat (UI & Typography) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <style>
+        :root {
+            --brand-primary: #A6211A;
+            --brand-dark: #8B1712;
+            --brand-soft: #FDF7F7;
+            --brand-gold: #C5A059;
+            --ink-text: #161213;
+            --muted-text: #555555;
+            --border-soft: #D5CECA;
+            --font-heading: 'Playfair Display', Georgia, serif;
+            --font-ui: 'Montserrat', system-ui, -apple-system, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            font-family: var(--font-ui);
+            color: var(--ink-text);
+            background-color: #FAF8F6;
+            overflow-x: hidden;
+        }
+
+        /* BỐ CỤC CHUẨN 50% - 50% TOÀN MÀN HÌNH */
+        .auth-fullscreen-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+            width: 100vw;
+            background: #FAF8F6;
+        }
+
+        /* =====================================================================
+           CỘT TRÁI: 50% MÀN HÌNH - EDITORIAL BRANDING & THẺ HỘI VIÊN VIP
+           ===================================================================== */
+        .auth-brand-pane {
+            width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 20%, #301314 0%, #171112 70%), #171112;
+            color: #FFFFFF;
+            padding: clamp(48px, 6vw, 90px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-brand-pane::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -20%;
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, rgba(197, 160, 89, 0.16) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .btn-back-store {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.25s ease;
+        }
+        .btn-back-store:hover {
+            color: #FFFFFF;
+            transform: translateX(-6px);
+        }
+
+        .brand-monogram-tag {
+            font-family: var(--font-heading);
+            font-size: clamp(2.8rem, 4vw, 4.2rem);
+            font-weight: 700;
+            letter-spacing: 7px;
+            color: #FFFFFF;
+            line-height: 1.1;
+        }
+        .brand-subtag {
+            font-size: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--brand-gold);
+            margin-top: 10px;
+        }
+
+        /* THẺ HỘI VIÊN VIRTUAL VIP CARD */
+        .vip-virtual-card {
+            background: linear-gradient(135deg, #3B1416 0%, #1E0B0C 50%, #4A191C 100%);
+            border: 1.5px solid rgba(197, 160, 89, 0.55);
+            border-radius: 18px;
+            padding: 30px 34px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            position: relative;
+            overflow: hidden;
+            margin: 36px 0;
+            transition: transform 0.3s ease;
+        }
+        .vip-virtual-card:hover {
+            transform: translateY(-4px);
+        }
+        .vip-virtual-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(120deg, rgba(255,255,255,0.08) 0%, transparent 40%, rgba(197,160,89,0.2) 100%);
+            pointer-events: none;
+        }
+        .card-chip {
+            width: 48px;
+            height: 34px;
+            background: linear-gradient(135deg, #C5A059 0%, #E8D3A7 50%, #A37E38 100%);
+            border-radius: 7px;
+            display: inline-block;
+        }
+
+        .perk-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 20px;
+            font-size: 16.5px; /* Tăng kích thước font */
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+        }
+        .perk-icon {
+            color: var(--brand-gold);
+            font-size: 22px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .footer-left {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            padding-top: 28px;
+            line-height: 1.6;
+        }
+
+        /* =====================================================================
+           CỘT PHẢI: 50% MÀN HÌNH - PHÓNG TO CHIẾM TRỌN KHÔNG GIAN
+           ===================================================================== */
+        .auth-form-pane {
+            width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            background: #FAF8F6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(40px, 5.5vw, 90px);
+            overflow-y: auto;
+        }
+
+        .auth-form-card {
+            width: 100%;
+            max-width: 780px; /* Phóng to từ 620px lên 780px */
+            background: #FFFFFF;
+            padding: clamp(42px, 5vw, 64px);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.06);
+            border: 1px solid #ECE7E3;
+        }
+
+        .form-heading {
+            font-family: var(--font-heading);
+            font-size: clamp(2.4rem, 3.2vw, 3.2rem);
+            font-weight: 700;
+            color: var(--ink-text);
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+        .form-subtext {
+            font-family: var(--font-ui);
+            color: var(--muted-text);
+            font-size: 18.5px;
+            margin-bottom: 30px;
+            line-height: 1.55;
+        }
+
+        .luxury-label {
+            font-family: var(--font-ui);
+            font-size: 15.5px; /* Tăng từ 12.5px lên 15.5px */
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #333333;
+            margin-bottom: 9px;
+            display: block;
+        }
+
+        .luxury-input-group {
+            position: relative;
+            margin-bottom: 22px;
+        }
+        .luxury-control {
+            width: 100%;
+            height: 58px; /* Tăng từ 50px lên 58px */
+            border: 1.5px solid var(--border-soft);
+            border-radius: 10px;
+            padding: 10px 18px 10px 54px;
+            font-size: 17.5px; /* Tăng từ 14.5px lên 17.5px */
+            font-weight: 500;
+            font-family: var(--font-ui);
+            color: var(--ink-text);
+            background: #FAF8F6;
+            transition: all 0.25s ease;
+        }
+        .luxury-control:focus {
+            background: #FFFFFF;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 5px rgba(166, 33, 26, 0.14);
+            outline: none;
+        }
+        /* Khử hoàn toàn màu xanh mặc định khi autofill */
+        .luxury-control:-webkit-autofill,
+        .luxury-control:-webkit-autofill:hover, 
+        .luxury-control:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0px 1000px #FAF8F6 inset !important;
+            -webkit-text-fill-color: #161213 !important;
+            font-size: 17.5px !important;
+            font-family: var(--font-ui) !important;
+        }
+        .luxury-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7A7A7A;
+            font-size: 20px;
+            pointer-events: none;
+        }
+        .luxury-eye {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7A7A7A;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.2s ease;
+        }
+        .luxury-eye:hover {
+            color: var(--brand-primary);
+        }
+
+        .btn-brand-submit {
+            width: 100%;
+            height: 64px;
+            background: var(--brand-primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            font-size: 18.5px;
+            font-weight: 700;
+            font-family: var(--font-ui);
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 30px rgba(166, 33, 26, 0.32);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .btn-brand-submit:hover {
+            background: var(--brand-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 34px rgba(166, 33, 26, 0.4);
+        }
+
+        .switch-auth-link {
+            font-family: var(--font-ui);
+            font-size: 17px;
+            color: var(--muted-text);
+            text-align: center;
+            margin-top: 24px;
+        }
+        .switch-auth-link a {
+            color: var(--brand-primary);
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        /* RESPONSIVE CHO MÀN HÌNH NHỎ */
+        @@media (max-width: 991px) {
+            .auth-fullscreen-layout {
+                grid-template-columns: 1fr;
+            }
+            .auth-brand-pane {
+                min-height: auto;
+                padding: 44px 24px;
+            }
+            .auth-form-pane {
+                min-height: auto;
+                padding: 40px 20px;
+            }
+            .auth-form-card {
+                padding: 30px 20px;
+                box-shadow: none;
+                border: none;
+                background: transparent;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-fullscreen-layout">
+        
+        <!-- =============================================================
+             CỘT TRÁI: 50% MÀN HÌNH - EDITORIAL BRANDING & THẺ HỘI VIÊN VIP
+             ============================================================= -->
+        <div class="auth-brand-pane">
+            <div>
+                <a asp-controller="Home" asp-action="Index" class="btn-back-store mb-4">
+                    <i class="bi bi-arrow-left fs-5"></i> Quay lại Cửa hàng For Her
+                </a>
+
+                <div class="brand-monogram-tag">FOR HER</div>
+                <div class="brand-subtag">Haute Couture &amp; Privilege Club</div>
+
+                <!-- THẺ HỘI VIÊN VIRTUAL VIP CARD -->
+                <div class="vip-virtual-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="card-chip"></span>
+                        <span style="font-family: var(--font-heading); font-size: 1.35rem; letter-spacing: 3px; color: var(--brand-gold);">
+                            FOR HER CLUB
+                        </span>
+                    </div>
+
+                    <div style="font-size: 12.5px; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.7);">
+                        Hạng thẻ hội viên
+                    </div>
+                    <div class="fw-bold mb-3" style="font-size: 1.55rem; letter-spacing: 2.5px; color: #FFFFFF;">
+                        SILVER MEMBER <span style="font-size: 16px; color: var(--brand-gold);"><i class="bi bi-patch-check-fill"></i></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-end pt-3 border-top" style="border-color: rgba(255,255,255,0.16) !important;">
+                        <div>
+                            <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.7);">Chủ thẻ</div>
+                            <div id="cardHolderLive" class="fw-bold text-uppercase" style="font-size: 16px; letter-spacing: 1.5px; color: var(--brand-gold);">
+                                QUÝ KHÁCH HỘI VIÊN
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.7);">Mã thẻ</div>
+                            <div id="cardCodeLive" class="fw-bold" style="font-size: 15px; letter-spacing: 2px; color: #FFFFFF;">
+                                FH-8888-2026
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ĐẶC QUYỀN HỘI VIÊN ĐÍNH KÈM (KH8.1) -->
+                <div class="mt-4">
+                    <div class="fw-bold mb-3 text-uppercase" style="font-size: 14.5px; letter-spacing: 2px; color: var(--brand-gold);">
+                        Đặc quyền dành riêng cho bạn (KH8.1 - SRS)
+                    </div>
+                    <div class="perk-item">
+                        <i class="bi bi-gift-fill perk-icon"></i>
+                        <div><strong>Voucher mừng sinh nhật:</strong> Tặng mã giảm 15% độc quyền trong suốt tháng sinh nhật của bạn.</div>
+                    </div>
+                    <div class="perk-item">
+                        <i class="bi bi-percent perk-icon"></i>
+                        <div><strong>Tích lũy 5% hóa đơn:</strong> Mọi đơn hàng online &amp; tại 2 showroom Q.3 và Q.6 đều được tích điểm quy đổi tiền mặt.</div>
+                    </div>
+                    <div class="perk-item">
+                        <i class="bi bi-door-open-fill perk-icon"></i>
+                        <div><strong>Phòng thử đồ VIP:</strong> Ưu tiên đặt lịch stylist riêng tại Showroom 182 Võ Văn Tần (Q.3) và 204 Hậu Giang (Q.6).</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHÂN TRANG CỘT TRÁI -->
+            <div class="footer-left">
+                <div>Hotline CSKH VIP: <strong style="color: #FFFFFF; font-size: 17px;">1900 6868</strong> (8:30 - 22:00)</div>
+                <div class="mt-1">&copy; 2026 FOR HER FASHION. Mọi thông tin được mã hóa bảo mật theo tiêu chuẩn ISO/IEC 27001.</div>
+            </div>
+        </div>
+
+        <!-- =============================================================
+             CỘT PHẢI: 50% MÀN HÌNH - PHÓNG TO CHIẾM TRỌN KHÔNG GIAN
+             ============================================================= -->
+        <div class="auth-form-pane">
+            <div class="auth-form-card">
+                
+                <div class="form-heading">Đăng ký thành viên VIP</div>
+                <div class="form-subtext">
+                    Khởi tạo tài khoản hội viên For Her để lưu trữ giỏ hàng, theo dõi đơn hàng và nhận trọn vẹn đặc quyền mua sắm.
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger py-3 px-4 mb-4 rounded-3" style="font-size: 16px;">
+                        <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-2"></i>Vui lòng kiểm tra lại thông tin:</div>
+                        <div asp-validation-summary="All" class="text-danger small mb-0"></div>
+                    </div>
+                }
+
+                <form asp-controller="Account" asp-action="Register" method="post" id="registerForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <!-- HÀNG 1: HỌ VÀ TÊN & SỐ ĐIỆN THOẠI (ID THÀNH VIÊN) -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="luxury-input-group">
+                                <label asp-for="FullName" class="luxury-label">Họ và tên quý khách *</label>
+                                <i class="bi bi-person luxury-icon"></i>
+                                <input asp-for="FullName" class="luxury-control" id="regFullNameInput" placeholder="Ví dụ: Nguyễn Phương Linh" required oninput="updateLiveCardName(this.value)" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="luxury-input-group">
+                                <label asp-for="Phone" class="luxury-label">Số điện thoại (Mã thẻ VIP) *</label>
+                                <i class="bi bi-telephone luxury-icon"></i>
+                                <input asp-for="Phone" class="luxury-control" id="regPhoneInput" placeholder="10 số, ví dụ: 0901234567" required oninput="updateLiveCardPhone(this.value)" />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HÀNG 2: EMAIL & NGÀY SINH NHẬT -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="luxury-input-group">
+                                <label asp-for="Email" class="luxury-label">Địa chỉ Email *</label>
+                                <i class="bi bi-envelope luxury-icon"></i>
+                                <input asp-for="Email" type="email" class="luxury-control" placeholder="example@gmail.com" required />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="luxury-input-group">
+                                <label asp-for="DateOfBirth" class="luxury-label">Ngày sinh (Nhận quà VIP)</label>
+                                <i class="bi bi-calendar-heart luxury-icon"></i>
+                                <input asp-for="DateOfBirth" type="date" class="luxury-control" />
+                                <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HÀNG 3: SHOWROOM ƯU TIÊN PHỤC VỤ -->
+                    <div class="luxury-input-group">
+                        <label asp-for="PreferredShowroom" class="luxury-label">Showroom ưu tiên phục vụ</label>
+                        <i class="bi bi-geo-alt luxury-icon"></i>
+                        <select asp-for="PreferredShowroom" class="luxury-control">
+                            <option value="Showroom Q.3 (182 Võ Văn Tần, P.5, Q.3, TP.HCM)">Showroom Quận 3 — 182 Võ Văn Tần, Phường 5, Quận 3</option>
+                            <option value="Showroom Q.6 (204 Hậu Giang, P.9, Q.6, TP.HCM)">Showroom Quận 6 — 204 Hậu Giang, Phường 9, Quận 6</option>
+                        </select>
+                    </div>
+
+                    <!-- HÀNG 4: MẬT KHẨU & NHẬP LẠI MẬT KHẨU -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="luxury-input-group">
+                                <label asp-for="Password" class="luxury-label">Mật khẩu khởi tạo *</label>
+                                <i class="bi bi-shield-lock luxury-icon"></i>
+                                <input asp-for="Password" type="password" id="regPassInput" class="luxury-control" placeholder="Từ 6 ký tự" required />
+                                <i class="bi bi-eye luxury-eye" id="regPassEye" onclick="togglePassField('regPassInput', 'regPassEye')" title="Hiện/Ẩn"></i>
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="luxury-input-group">
+                                <label asp-for="ConfirmPassword" class="luxury-label">Xác nhận mật khẩu *</label>
+                                <i class="bi bi-shield-check luxury-icon"></i>
+                                <input asp-for="ConfirmPassword" type="password" id="regConfirmInput" class="luxury-control" placeholder="Nhập lại mật khẩu" required />
+                                <i class="bi bi-eye luxury-eye" id="regConfirmEye" onclick="togglePassField('regConfirmInput', 'regConfirmEye')" title="Hiện/Ẩn"></i>
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ĐIỀU KHOẢN HỘI VIÊN -->
+                    <div class="form-check mb-4 d-flex align-items-center gap-2">
+                        <input class="form-check-input" type="checkbox" asp-for="AcceptTerms" id="acceptTerms" checked required style="width: 20px; height: 20px; cursor: pointer;" />
+                        <label class="form-check-label text-muted" for="acceptTerms" style="font-size: 15.5px; line-height: 1.5; cursor: pointer;">
+                            Tôi đồng ý với <a href="#" class="text-brand fw-bold text-decoration-underline">Điều khoản thành viên For Her</a> và đồng ý nhận thông báo ưu đãi độc quyền.
+                        </label>
+                        <span asp-validation-for="AcceptTerms" class="text-danger small d-block"></span>
+                    </div>
+
+                    <!-- NÚT HOÀN TẤT ĐĂNG KÝ -->
+                    <button type="submit" class="btn-brand-submit">
+                        <i class="bi bi-stars fs-5"></i> HOÀN TẤT ĐĂNG KÝ THÀNH VIÊN
+                    </button>
+
+                    <!-- CHUYỂN SANG ĐĂNG NHẬP -->
+                    <div class="switch-auth-link">
+                        Đã có tài khoản thành viên hoặc Quản trị viên? 
+                        <a asp-controller="Account" asp-action="Login">Đăng nhập tại đây →</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script tương tác thẻ VIP Live Preview & Show/Hide Password -->
+    <script>
+        function updateLiveCardName(val) {
+            var target = document.getElementById('cardHolderLive');
+            if (target) {
+                target.textContent = (val && val.trim().length > 0) ? val.trim().toUpperCase() : 'QUÝ KHÁCH HỘI VIÊN';
+            }
+        }
+
+        function updateLiveCardPhone(val) {
+            var target = document.getElementById('cardCodeLive');
+            if (target) {
+                if (val && val.trim().length >= 4) {
+                    target.textContent = 'FH-' + val.trim().substring(val.trim().length - 4) + '-2026';
+                } else {
+                    target.textContent = 'FH-8888-2026';
+                }
+            }
+        }
+
+        function togglePassField(inputId, eyeId) {
+            var input = document.getElementById(inputId);
+            var eye = document.getElementById(eyeId);
+            if (!input || !eye) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                eye.classList.remove('bi-eye');
+                eye.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                eye.classList.remove('bi-eye-slash');
+                eye.classList.add('bi-eye');
+            }
+        }
+    </script>
+</body>
+</html>
