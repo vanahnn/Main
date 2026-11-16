@@ -52,6 +52,13 @@ public class Order
     [Display(Name = "Phương thức thanh toán")]
     public string PaymentMethod { get; set; } = "COD"; // COD, MoMo, ChuyenKhoan
 
+    [StringLength(10)]
+    [Display(Name = "Showroom lấy hàng (Q3/Q6)")]
+    public string? ShowroomCode { get; set; } // "Q3" hoặc "Q6" - dùng để xác định kho khi trừ/hoàn tồn
+
+    [Display(Name = "Đã trừ tồn kho")]
+    public bool IsStockDeducted { get; set; } = false;
+
     [StringLength(500)]
     [Display(Name = "Ghi chú đơn hàng")]
     public string? Notes { get; set; }
@@ -77,4 +84,7 @@ public class Order
 
     // Quan hệ 1 - N: Một đơn hàng có nhiều chi tiết món hàng
     public virtual ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();
+
+    // Quan hệ 1 - N: Lịch sử xử lý (thay đổi trạng thái) của đơn hàng
+    public virtual ICollection<OrderStatusHistory> StatusHistories { get; set; } = new List<OrderStatusHistory>();
 }

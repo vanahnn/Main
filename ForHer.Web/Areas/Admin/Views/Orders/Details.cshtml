@@ -1,0 +1,211 @@
+@model ForHer.Web.Areas.Admin.Models.OrderDetailAdminVM
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng " + Model.Order.OrderCode;
+    var o = Model.Order;
+
+    Func<string, string> statusColor = s => s switch
+    {
+        "Chờ xác nhận" => "warning",
+        "Đang xử lý" => "info",
+        "Đang giao" => "primary",
+        "Hoàn thành" => "success",
+        "Đã hủy" => "danger",
+        _ => "secondary"
+    };
+
+    Func<string, string> buttonColor = s => s switch
+    {
+        "Đang xử lý" => "btn-primary",
+        "Đang giao" => "btn-info",
+        "Hoàn thành" => "btn-success",
+        "Đã hủy" => "btn-outline-danger",
+        _ => "btn-secondary"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <a asp-action="Index" class="text-decoration-none text-muted small"><i class="bi bi-arrow-left me-1"></i>Danh sách đơn hàng</a>
+        <h5 class="mb-0 mt-1">Đơn hàng <code>@o.OrderCode</code></h5>
+    </div>
+    <span class="badge bg-@(statusColor(o.Status))-subtle text-@(statusColor(o.Status))-emphasis fs-6">@o.Status</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- Thông tin khách hàng & giao nhận -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-person me-1"></i>Thông tin người nhận</div>
+            <div class="card-body row g-3">
+                <div class="col-md-6">
+                    <div class="text-muted small">Họ tên</div>
+                    <div class="fw-semibold">@o.CustomerName</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small">Số điện thoại</div>
+                    <div class="fw-semibold">@o.Phone</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small">Email</div>
+                    <div>@(string.IsNullOrWhiteSpace(o.Email) ? "—" : o.Email)</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small">Ngày đặt</div>
+                    <div>@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                <div class="col-12">
+                    <div class="text-muted small">Địa chỉ / Hình thức nhận hàng</div>
+                    <div class="fw-semibold">@o.DeliveryType</div>
+                    <div>@o.ShippingAddress</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small">Kho lấy hàng</div>
+                    <div>@(o.ShowroomCode == "Q6" ? "Showroom Quận 6" : "Showroom Quận 3")</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small">Tồn kho</div>
+                    @if (o.IsStockDeducted)
+                    {
+                        <span class="badge bg-success-subtle text-success"><i class="bi bi-check2 me-1"></i>Đã trừ kho</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary-subtle text-secondary">Chưa trừ kho</span>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(o.Notes))
+                {
+                    <div class="col-12">
+                        <div class="text-muted small">Ghi chú của khách</div>
+                        <div>@o.Notes</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Danh sách sản phẩm -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-bag me-1"></i>Sản phẩm trong đơn</div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th class="text-center">Size</th>
+                            <th class="text-center">Màu</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in o.OrderDetails)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img class="thumb-sm" src="@(string.IsNullOrEmpty(d.ImageUrl) ? "/images/product-1.png" : d.ImageUrl)" alt="@d.ProductName" />
+                                        <span class="fw-semibold">@d.ProductName</span>
+                                    </div>
+                                </td>
+                                <td class="text-center">@d.Size</td>
+                                <td class="text-center">@d.ColorName</td>
+                                <td class="text-end">@d.UnitPrice.ToString("N0") ₫</td>
+                                <td class="text-center">@d.Quantity</td>
+                                <td class="text-end fw-semibold">@d.LineTotal.ToString("N0") ₫</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="5" class="text-end">Tạm tính</td>
+                            <td class="text-end">@o.SubTotal.ToString("N0") ₫</td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="text-end">Phí vận chuyển</td>
+                            <td class="text-end">@o.ShippingFee.ToString("N0") ₫</td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="text-end fw-bold">Tổng thanh toán</td>
+                            <td class="text-end fw-bold text-danger fs-6">@o.TotalAmount.ToString("N0") ₫</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Cập nhật trạng thái -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-arrow-repeat me-1"></i>Cập nhật trạng thái</div>
+            <div class="card-body">
+                @if (Model.AllowedNextStatuses.Count == 0)
+                {
+                    <p class="text-muted mb-0">Đơn hàng đã ở trạng thái kết thúc, không thể thay đổi thêm.</p>
+                }
+                else
+                {
+                    <form asp-action="UpdateStatus" asp-route-id="@o.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Ghi chú xử lý (tùy chọn)</label>
+                            <textarea name="processNote" class="form-control" rows="2" placeholder="Ví dụ: Đã gọi xác nhận khách, đóng gói xong..."></textarea>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var ns in Model.AllowedNextStatuses)
+                            {
+                                <button type="submit" name="newStatus" value="@ns" class="btn @buttonColor(ns)">
+                                    @if (ns == "Đã hủy")
+                                    {
+                                        <i class="bi bi-x-circle me-1"></i><span>Hủy đơn</span>
+                                    }
+                                    else if (ns == "Đang xử lý")
+                                    {
+                                        <i class="bi bi-check2-circle me-1"></i><span>Xác nhận đơn</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-arrow-right-circle me-1"></i><span>Chuyển: @ns</span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                        <div class="small text-muted mt-2">
+                            <i class="bi bi-info-circle me-1"></i>Xác nhận đơn sẽ trừ tồn kho; hủy đơn đã trừ kho sẽ hoàn trả tồn kho.
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Lịch sử xử lý -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-clock-history me-1"></i>Lịch sử xử lý</div>
+            <div class="card-body">
+                @if (Model.History.Count == 0)
+                {
+                    <p class="text-muted mb-0">Chưa có lịch sử.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var h in Model.History)
+                        {
+                            <li class="d-flex gap-2 pb-3 position-relative">
+                                <span class="badge bg-@(statusColor(h.Status))-subtle text-@(statusColor(h.Status))-emphasis" style="height:fit-content;">@h.Status</span>
+                                <div class="small">
+                                    @if (!string.IsNullOrWhiteSpace(h.Note))
+                                    {
+                                        <div>@h.Note</div>
+                                    }
+                                    <div class="text-muted">@h.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

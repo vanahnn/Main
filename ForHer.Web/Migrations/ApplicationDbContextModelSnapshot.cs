@@ -289,6 +289,9 @@ namespace ForHer.Web.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("IsStockDeducted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -318,6 +321,10 @@ namespace ForHer.Web.Migrations
 
                     b.Property<decimal>("ShippingFee")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ShowroomCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -386,6 +393,36 @@ namespace ForHer.Web.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("OrderDetails");
+                });
+
+            modelBuilder.Entity("ForHer.Web.Models.OrderStatusHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderStatusHistories");
                 });
 
             modelBuilder.Entity("ForHer.Web.Models.Product", b =>
@@ -657,6 +694,17 @@ namespace ForHer.Web.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("ForHer.Web.Models.OrderStatusHistory", b =>
+                {
+                    b.HasOne("ForHer.Web.Models.Order", "Order")
+                        .WithMany("StatusHistories")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("ForHer.Web.Models.Product", b =>
                 {
                     b.HasOne("ForHer.Web.Models.Category", "Category")
@@ -712,6 +760,8 @@ namespace ForHer.Web.Migrations
             modelBuilder.Entity("ForHer.Web.Models.Order", b =>
                 {
                     b.Navigation("OrderDetails");
+
+                    b.Navigation("StatusHistories");
                 });
 
             modelBuilder.Entity("ForHer.Web.Models.Product", b =>

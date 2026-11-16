@@ -25,6 +25,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<CartDetail> CartDetails => Set<CartDetail>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
+    public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -165,10 +166,18 @@ public class ApplicationDbContext : DbContext
         // Đơn hàng: có thể gắn với khách hàng (khách vãng lai thì để trống)
         modelBuilder.Entity<Order>(e =>
         {
-            e.HasOne(o => o.Customer)
-                .WithMany(c => c.Orders)
-                .HasForeignKey(o => o.CustomerId)
-                .OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(o => o.Customer).WithMany(c => c.Orders)
+                .HasForeignKey(o => o.CustomerId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // Lịch sử xử lý đơn hàng: thuộc về một đơn hàng
+        modelBuilder.Entity<OrderStatusHistory>(e =>
+        {
+            e.Property(h => h.Status).HasMaxLength(50).IsRequired();
+            e.Property(h => h.Note).HasMaxLength(500);
+
+            e.HasOne(h => h.Order).WithMany(o => o.StatusHistories)
+                .HasForeignKey(h => h.OrderId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

@@ -61,6 +61,12 @@ public class OrdersController : Controller
         var orderCode = $"FH-{DateTime.Now:yyMMdd}-{randomSuffix}";
 
         // 2. Tạo đối tượng đơn hàng Entity Model
+        //    Xác định showroom lấy hàng: giao tận nơi mặc định Quận 3; nhận tại showroom theo lựa chọn của khách
+        var isShowroomPickup = model.DeliveryType == "NhanTaiShowroom";
+        var showroomCode = isShowroomPickup && model.SelectedShowroom != null && model.SelectedShowroom.Contains("Quận 6")
+            ? "Q6"
+            : "Q3";
+
         var order = new Order
         {
             OrderCode = orderCode,
@@ -71,6 +77,7 @@ public class OrdersController : Controller
                 ? $"Nhận tại: {model.SelectedShowroom}" 
                 : $"{model.Address}, {model.City}",
             DeliveryType = model.DeliveryType == "NhanTaiShowroom" ? "Nhận tại showroom" : "Giao hàng tận nơi",
+            ShowroomCode = showroomCode,
             PaymentMethod = model.PaymentMethod switch
             {
                 "MoMo" => "Ví điện tử MoMo",
@@ -100,6 +107,14 @@ public class OrdersController : Controller
                 LineTotal = item.LineTotal
             });
         }
+
+        // 3.5. Ghi mốc lịch sử đầu tiên: khách vừa đặt hàng
+        order.StatusHistories.Add(new OrderStatusHistory
+        {
+            Status = "Chờ xác nhận",
+            Note = "Khách hàng đặt hàng trực tuyến.",
+            CreatedAt = DateTime.Now
+        });
 
         // 4. Tìm hoặc tạo hồ sơ Khách hàng theo số điện thoại (khách quen được tái sử dụng)
         var phone = model.Phone.Trim();
