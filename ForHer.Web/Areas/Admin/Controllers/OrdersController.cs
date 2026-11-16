@@ -65,10 +65,40 @@ public class OrdersController : Controller
         if (order is null)
             return NotFound();
 
+        var histories = order.StatusHistories.OrderBy(h => h.CreatedAt).ToList();
+        var historyVms = histories.Select((h, idx) => new OrderStatusHistoryItemVM
+        {
+            Status = h.Status,
+            Title = $"Mốc xử lý: {h.Status}",
+            Description = !string.IsNullOrWhiteSpace(h.Note) ? h.Note : "Ghi nhận trạng thái hệ thống",
+            PerformedBy = "Quản trị viên",
+            Timestamp = h.CreatedAt,
+            IsCurrent = (idx == histories.Count - 1),
+            BadgeClass = h.Status switch
+            {
+                "Chờ xác nhận" => "bg-warning text-dark",
+                "Đang xử lý" => "bg-primary",
+                "Đang giao" => "bg-info text-dark",
+                "Hoàn thành" => "bg-success",
+                "Đã hủy" => "bg-danger",
+                _ => "bg-secondary"
+            },
+            IconClass = h.Status switch
+            {
+                "Chờ xác nhận" => "bi-clock-history",
+                "Đang xử lý" => "bi-box-seam",
+                "Đang giao" => "bi-truck",
+                "Hoàn thành" => "bi-check2-circle",
+                "Đã hủy" => "bi-x-circle",
+                _ => "bi-info-circle"
+            }
+        }).ToList();
+
         var vm = new OrderDetailAdminVM
         {
             Order = order,
-            History = order.StatusHistories.OrderBy(h => h.CreatedAt).ToList(),
+            History = histories,
+            StatusHistories = historyVms,
             AllowedNextStatuses = _orders.GetAllowedNextStatuses(order.Status).ToList()
         };
 

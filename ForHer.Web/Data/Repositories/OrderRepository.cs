@@ -60,6 +60,7 @@ public class OrderRepository : IOrderRepository
         _db.Orders
             .Include(o => o.Customer)
             .Include(o => o.OrderDetails)
+                .ThenInclude(d => d.Product)
             .Include(o => o.StatusHistories)
             .FirstOrDefaultAsync(o => o.Id == id);
 

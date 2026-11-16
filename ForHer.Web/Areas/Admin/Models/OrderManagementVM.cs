@@ -34,10 +34,24 @@ public class OrderListVM
     };
 }
 
+// Mốc lịch sử xử lý đơn hàng hiển thị trong khu vực Timeline
+public class OrderStatusHistoryItemVM
+{
+    public string Status { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string PerformedBy { get; set; } = "Hệ thống";
+    public DateTime Timestamp { get; set; }
+    public string BadgeClass { get; set; } = "bg-secondary";
+    public string IconClass { get; set; } = "bi-clock-history";
+    public bool IsCurrent { get; set; }
+}
+
 // Dữ liệu trang chi tiết đơn hàng
 public class OrderDetailAdminVM
 {
     public Order Order { get; set; } = new();
     public List<OrderStatusHistory> History { get; set; } = new();
+    public List<OrderStatusHistoryItemVM> StatusHistories { get; set; } = new();
     public List<string> AllowedNextStatuses { get; set; } = new();
 }
