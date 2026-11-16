@@ -18,21 +18,33 @@ public class OrdersController : Controller
     }
 
     // GET: /Admin/Orders
-    public async Task<IActionResult> Index(string? q, string? status, DateTime? fromDate, DateTime? toDate)
+    public async Task<IActionResult> Index(
+        string? q, 
+        string? status, 
+        string? showroom, 
+        string? paymentMethod, 
+        DateTime? fromDate, 
+        DateTime? toDate, 
+        int page = 1)
     {
-        var orders = await _orders.GetOrdersAsync(q, status, fromDate, toDate);
+        var orders = await _orders.GetOrdersAsync(q, status, fromDate, toDate, showroom, paymentMethod);
 
         // Thống kê trên toàn bộ đơn hàng (không phụ thuộc bộ lọc)
-        var all = status is null && q is null && fromDate is null && toDate is null
+        var all = status is null && q is null && fromDate is null && toDate is null && showroom is null && paymentMethod is null
             ? orders
-            : await _orders.GetOrdersAsync(null, null, null, null);
+            : await _orders.GetOrdersAsync(null, null, null, null, null, null);
+
+        if (page < 1) page = 1;
 
         var vm = new OrderListVM
         {
             Keyword = q,
             Status = status,
+            Showroom = showroom,
+            PaymentMethod = paymentMethod,
             FromDate = fromDate,
             ToDate = toDate,
+            Page = page,
             Orders = orders,
             TotalOrders = all.Count,
             PendingCount = all.Count(o => o.Status == "Chờ xác nhận"),
@@ -76,5 +88,47 @@ public class OrdersController : Controller
             TempData["Error"] = error;
 
         return RedirectToAction(nameof(Details), new { id });
+    }
+
+    // POST: /Admin/Orders/QuickConfirm/5 (Xác nhận nhanh từ bảng danh sách)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> QuickConfirm(int id)
+    {
+        var (success, error) = await _orders.UpdateStatusAsync(id, "Đang xử lý", "Xác nhận đơn nhanh từ danh sách.");
+
+        if (success)
+            TempData["Success"] = "Đã xác nhận đơn hàng thành công (đã trừ tồn kho showroom tương ứng).";
+        else
+            TempData["Error"] = error;
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // POST: /Admin/Orders/QuickCancel/5 (Hủy nhanh từ bảng danh sách)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> QuickCancel(int id, string? reason)
+    {
+        var note = string.IsNullOrWhiteSpace(reason) ? "Hủy đơn nhanh từ danh sách." : $"Hủy đơn: {reason.Trim()}";
+        var (success, error) = await _orders.UpdateStatusAsync(id, "Đã hủy", note);
+
+        if (success)
+            TempData["Success"] = "Đã hủy đơn hàng thành công (nếu đã trừ kho thì đã hoàn trả lại tồn kho).";
+        else
+            TempData["Error"] = error;
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // GET: /Admin/Orders/Print/5 (Trang in hóa đơn / phiếu giao hàng)
+    [HttpGet]
+    public async Task<IActionResult> Print(int id)
+    {
+        var order = await _orders.GetOrderDetailAsync(id);
+        if (order is null)
+            return NotFound();
+
+        return View(order);
     }
 }

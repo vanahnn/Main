@@ -7,8 +7,15 @@ public class OrderListVM
 {
     public string? Keyword { get; set; }
     public string? Status { get; set; }
+    public string? Showroom { get; set; }
+    public string? PaymentMethod { get; set; }
     public DateTime? FromDate { get; set; }
     public DateTime? ToDate { get; set; }
+
+    public int Page { get; set; } = 1;
+    public int PageSize { get; set; } = 10;
+    public int TotalPages => (int)Math.Ceiling((double)Orders.Count / PageSize);
+    public List<Order> PagedOrders => Orders.Skip((Page - 1) * PageSize).Take(PageSize).ToList();
 
     public List<Order> Orders { get; set; } = new();
 

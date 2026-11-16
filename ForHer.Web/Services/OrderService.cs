@@ -7,7 +7,7 @@ namespace ForHer.Web.Services;
 public interface IOrderService
 {
     // Danh sách đơn hàng theo bộ lọc
-    Task<List<Order>> GetOrdersAsync(string? keyword, string? status, DateTime? fromDate, DateTime? toDate);
+    Task<List<Order>> GetOrdersAsync(string? keyword, string? status, DateTime? fromDate, DateTime? toDate, string? showroom = null, string? paymentMethod = null);
 
     // Chi tiết đơn hàng (kèm chi tiết, khách hàng, lịch sử)
     Task<Order?> GetOrderDetailAsync(int id);
@@ -30,8 +30,8 @@ public class OrderService : IOrderService
         _products = products;
     }
 
-    public Task<List<Order>> GetOrdersAsync(string? keyword, string? status, DateTime? fromDate, DateTime? toDate) =>
-        _orders.SearchAsync(keyword, status, fromDate, toDate);
+    public Task<List<Order>> GetOrdersAsync(string? keyword, string? status, DateTime? fromDate, DateTime? toDate, string? showroom = null, string? paymentMethod = null) =>
+        _orders.SearchAsync(keyword, status, fromDate, toDate, showroom, paymentMethod);
 
     public Task<Order?> GetOrderDetailAsync(int id) => _orders.GetWithDetailsAsync(id);
 

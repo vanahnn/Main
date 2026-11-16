@@ -25,6 +25,7 @@ public static class DbSeeder
         await SeedRolesAndAdminAsync(roleManager, userManager);
         await SeedBannersAsync(db);
         await SeedPoliciesAsync(db);
+        await SeedOrdersAsync(db);
     }
 
     // Vai trò + tài khoản quản trị mẫu
@@ -265,6 +266,289 @@ public static class DbSeeder
             index++;
         }
 
+        await db.SaveChangesAsync();
+    }
+
+    // Đơn hàng mẫu ban đầu phục vụ kiểm thử và demo quản trị OMS
+    private static async Task SeedOrdersAsync(ApplicationDbContext db)
+    {
+        if (await db.Orders.AnyAsync()) return;
+
+        var products = await db.Products.Include(p => p.Images).Take(5).ToListAsync();
+        if (products.Count == 0) return;
+
+        var customer1 = await db.Customers.FirstOrDefaultAsync(c => c.Phone == "0901234567");
+        if (customer1 == null)
+        {
+            customer1 = new Customer
+            {
+                FullName = "Nguyễn Thị Mai Anh",
+                Phone = "0901234567",
+                Email = "maianh.nguyen@gmail.com",
+                IsActive = true,
+                CreatedAt = DateTime.Now.AddDays(-10)
+            };
+            db.Customers.Add(customer1);
+            await db.SaveChangesAsync();
+
+            db.Addresses.Add(new Address
+            {
+                CustomerId = customer1.Id,
+                ReceiverName = "Nguyễn Thị Mai Anh",
+                Phone = "0901234567",
+                StreetAddress = "123 Lê Văn Sỹ, Phường 13",
+                District = "Quận 3",
+                City = "TP. Hồ Chí Minh",
+                IsDefault = true,
+                CreatedAt = DateTime.Now.AddDays(-10)
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var customer2 = await db.Customers.FirstOrDefaultAsync(c => c.Phone == "0987654321");
+        if (customer2 == null)
+        {
+            customer2 = new Customer
+            {
+                FullName = "Trần Lê Thảo Vy",
+                Phone = "0987654321",
+                Email = "thaovy.tran@gmail.com",
+                IsActive = true,
+                CreatedAt = DateTime.Now.AddDays(-5)
+            };
+            db.Customers.Add(customer2);
+            await db.SaveChangesAsync();
+
+            db.Addresses.Add(new Address
+            {
+                CustomerId = customer2.Id,
+                ReceiverName = "Trần Lê Thảo Vy",
+                Phone = "0987654321",
+                StreetAddress = "456 Nguyễn Trãi, Phường 7",
+                District = "Quận 5",
+                City = "TP. Hồ Chí Minh",
+                IsDefault = true,
+                CreatedAt = DateTime.Now.AddDays(-5)
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var p1 = products[0];
+        var p2 = products.Count > 1 ? products[1] : products[0];
+        var p3 = products.Count > 2 ? products[2] : products[0];
+
+        var orders = new List<Order>
+        {
+            new Order
+            {
+                OrderCode = "FH-261114-1024",
+                CustomerId = customer1.Id,
+                CustomerName = customer1.FullName,
+                Phone = customer1.Phone,
+                Email = customer1.Email,
+                ShippingAddress = "123 Lê Văn Sỹ, Phường 13, Quận 3, TP. Hồ Chí Minh",
+                DeliveryType = "Giao hàng tận nơi",
+                PaymentMethod = "Thanh toán khi nhận hàng (COD)",
+                ShowroomCode = "Q3",
+                IsStockDeducted = false,
+                Status = "Chờ xác nhận",
+                Notes = "Giao giờ hành chính giúp em ạ",
+                SubTotal = p1.Price,
+                ShippingFee = 0,
+                TotalAmount = p1.Price,
+                OrderDate = DateTime.Now.AddHours(-2),
+                OrderDetails = new List<OrderDetail>
+                {
+                    new()
+                    {
+                        ProductId = p1.Id,
+                        ProductName = p1.Name,
+                        ImageUrl = p1.Images.FirstOrDefault()?.ImageUrl ?? "/images/product-1.png",
+                        Size = "M",
+                        ColorName = "Hồng pastel",
+                        UnitPrice = p1.Price,
+                        Quantity = 1,
+                        LineTotal = p1.Price
+                    }
+                },
+                StatusHistories = new List<OrderStatusHistory>
+                {
+                    new()
+                    {
+                        Status = "Chờ xác nhận",
+                        Note = "Khách hàng đặt hàng trực tuyến trên website.",
+                        CreatedAt = DateTime.Now.AddHours(-2)
+                    }
+                }
+            },
+            new Order
+            {
+                OrderCode = "FH-261115-2048",
+                CustomerId = customer2.Id,
+                CustomerName = customer2.FullName,
+                Phone = customer2.Phone,
+                Email = customer2.Email,
+                ShippingAddress = "456 Nguyễn Trãi, Phường 7, Quận 5, TP. Hồ Chí Minh",
+                DeliveryType = "Giao hàng tận nơi",
+                PaymentMethod = "Chuyển khoản ngân hàng (QR Code)",
+                ShowroomCode = "Q3",
+                IsStockDeducted = true,
+                Status = "Đang xử lý",
+                Notes = "Đã chuyển khoản qua Vietcombank",
+                SubTotal = p2.Price * 2,
+                ShippingFee = 0,
+                TotalAmount = p2.Price * 2,
+                OrderDate = DateTime.Now.AddDays(-1),
+                OrderDetails = new List<OrderDetail>
+                {
+                    new()
+                    {
+                        ProductId = p2.Id,
+                        ProductName = p2.Name,
+                        ImageUrl = p2.Images.FirstOrDefault()?.ImageUrl ?? "/images/product-2.png",
+                        Size = "S",
+                        ColorName = "Trắng ngọc trai",
+                        UnitPrice = p2.Price,
+                        Quantity = 2,
+                        LineTotal = p2.Price * 2
+                    }
+                },
+                StatusHistories = new List<OrderStatusHistory>
+                {
+                    new()
+                    {
+                        Status = "Chờ xác nhận",
+                        Note = "Khách hàng đặt hàng trực tuyến.",
+                        CreatedAt = DateTime.Now.AddDays(-1)
+                    },
+                    new()
+                    {
+                        Status = "Đang xử lý",
+                        Note = "Đã xác nhận thanh toán chuyển khoản, trừ kho Showroom Q3.",
+                        CreatedAt = DateTime.Now.AddHours(-18)
+                    }
+                }
+            },
+            new Order
+            {
+                OrderCode = "FH-261115-3091",
+                CustomerId = customer1.Id,
+                CustomerName = customer1.FullName,
+                Phone = customer1.Phone,
+                Email = customer1.Email,
+                ShippingAddress = "Showroom Quận 6: 456 Hậu Giang, Phường 12, Quận 6",
+                DeliveryType = "Nhận tại showroom",
+                PaymentMethod = "Thanh toán khi nhận hàng (COD)",
+                ShowroomCode = "Q6",
+                IsStockDeducted = true,
+                Status = "Đang giao",
+                Notes = "Khách ghé lấy chiều nay",
+                SubTotal = p3.Price,
+                ShippingFee = 0,
+                TotalAmount = p3.Price,
+                OrderDate = DateTime.Now.AddDays(-2),
+                OrderDetails = new List<OrderDetail>
+                {
+                    new()
+                    {
+                        ProductId = p3.Id,
+                        ProductName = p3.Name,
+                        ImageUrl = p3.Images.FirstOrDefault()?.ImageUrl ?? "/images/product-3.png",
+                        Size = "L",
+                        ColorName = "Xanh mint",
+                        UnitPrice = p3.Price,
+                        Quantity = 1,
+                        LineTotal = p3.Price
+                    }
+                },
+                StatusHistories = new List<OrderStatusHistory>
+                {
+                    new() { Status = "Chờ xác nhận", Note = "Khách đặt nhận tại showroom.", CreatedAt = DateTime.Now.AddDays(-2) },
+                    new() { Status = "Đang xử lý", Note = "Đã soạn hàng tại kho Q6.", CreatedAt = DateTime.Now.AddDays(-2).AddHours(2) },
+                    new() { Status = "Đang giao", Note = "Hàng sẵn sàng tại quầy đón khách.", CreatedAt = DateTime.Now.AddDays(-1) }
+                }
+            },
+            new Order
+            {
+                OrderCode = "FH-261112-4015",
+                CustomerId = customer2.Id,
+                CustomerName = customer2.FullName,
+                Phone = customer2.Phone,
+                Email = customer2.Email,
+                ShippingAddress = "456 Nguyễn Trãi, Phường 7, Quận 5, TP. Hồ Chí Minh",
+                DeliveryType = "Giao hàng tận nơi",
+                PaymentMethod = "Ví điện tử MoMo",
+                ShowroomCode = "Q3",
+                IsStockDeducted = true,
+                Status = "Hoàn thành",
+                Notes = "",
+                SubTotal = p1.Price,
+                ShippingFee = 0,
+                TotalAmount = p1.Price,
+                OrderDate = DateTime.Now.AddDays(-4),
+                OrderDetails = new List<OrderDetail>
+                {
+                    new()
+                    {
+                        ProductId = p1.Id,
+                        ProductName = p1.Name,
+                        ImageUrl = p1.Images.FirstOrDefault()?.ImageUrl ?? "/images/product-1.png",
+                        Size = "M",
+                        ColorName = "Hồng pastel",
+                        UnitPrice = p1.Price,
+                        Quantity = 1,
+                        LineTotal = p1.Price
+                    }
+                },
+                StatusHistories = new List<OrderStatusHistory>
+                {
+                    new() { Status = "Chờ xác nhận", Note = "Khách đặt hàng qua MoMo.", CreatedAt = DateTime.Now.AddDays(-4) },
+                    new() { Status = "Đang xử lý", Note = "Xác nhận và đóng gói.", CreatedAt = DateTime.Now.AddDays(-4).AddHours(1) },
+                    new() { Status = "Đang giao", Note = "Bàn giao bưu tá GHTK.", CreatedAt = DateTime.Now.AddDays(-3) },
+                    new() { Status = "Hoàn thành", Note = "Khách đã nhận hàng và hài lòng.", CreatedAt = DateTime.Now.AddDays(-2) }
+                }
+            },
+            new Order
+            {
+                OrderCode = "FH-261111-5088",
+                CustomerId = customer1.Id,
+                CustomerName = customer1.FullName,
+                Phone = customer1.Phone,
+                Email = customer1.Email,
+                ShippingAddress = "123 Lê Văn Sỹ, Phường 13, Quận 3, TP. Hồ Chí Minh",
+                DeliveryType = "Giao hàng tận nơi",
+                PaymentMethod = "Thanh toán khi nhận hàng (COD)",
+                ShowroomCode = "Q3",
+                IsStockDeducted = false,
+                Status = "Đã hủy",
+                Notes = "Khách đổi ý đi công tác",
+                SubTotal = p2.Price,
+                ShippingFee = 30000,
+                TotalAmount = p2.Price + 30000,
+                OrderDate = DateTime.Now.AddDays(-5),
+                OrderDetails = new List<OrderDetail>
+                {
+                    new()
+                    {
+                        ProductId = p2.Id,
+                        ProductName = p2.Name,
+                        ImageUrl = p2.Images.FirstOrDefault()?.ImageUrl ?? "/images/product-2.png",
+                        Size = "S",
+                        ColorName = "Trắng ngọc trai",
+                        UnitPrice = p2.Price,
+                        Quantity = 1,
+                        LineTotal = p2.Price
+                    }
+                },
+                StatusHistories = new List<OrderStatusHistory>
+                {
+                    new() { Status = "Chờ xác nhận", Note = "Khách đặt hàng.", CreatedAt = DateTime.Now.AddDays(-5) },
+                    new() { Status = "Đã hủy", Note = "Khách gọi hotline báo hủy đơn vì đi công tác.", CreatedAt = DateTime.Now.AddDays(-5).AddHours(3) }
+                }
+            }
+        };
+
+        db.Orders.AddRange(orders);
         await db.SaveChangesAsync();
     }
 }

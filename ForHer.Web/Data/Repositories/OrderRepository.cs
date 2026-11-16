@@ -7,7 +7,7 @@ namespace ForHer.Web.Data.Repositories;
 public interface IOrderRepository
 {
     // Tìm kiếm đơn hàng theo bộ lọc (kèm chi tiết & khách hàng để hiển thị)
-    Task<List<Order>> SearchAsync(string? keyword, string? status, DateTime? fromDate, DateTime? toDate);
+    Task<List<Order>> SearchAsync(string? keyword, string? status, DateTime? fromDate, DateTime? toDate, string? showroom = null, string? paymentMethod = null);
 
     // Lấy đơn hàng kèm đầy đủ chi tiết, khách hàng và lịch sử xử lý
     Task<Order?> GetWithDetailsAsync(int id);
@@ -23,7 +23,7 @@ public class OrderRepository : IOrderRepository
     private readonly ApplicationDbContext _db;
     public OrderRepository(ApplicationDbContext db) => _db = db;
 
-    public async Task<List<Order>> SearchAsync(string? keyword, string? status, DateTime? fromDate, DateTime? toDate)
+    public async Task<List<Order>> SearchAsync(string? keyword, string? status, DateTime? fromDate, DateTime? toDate, string? showroom = null, string? paymentMethod = null)
     {
         var q = _db.Orders
             .Include(o => o.Customer)
@@ -40,6 +40,12 @@ public class OrderRepository : IOrderRepository
 
         if (!string.IsNullOrWhiteSpace(status))
             q = q.Where(o => o.Status == status);
+
+        if (!string.IsNullOrWhiteSpace(showroom))
+            q = q.Where(o => o.ShowroomCode == showroom);
+
+        if (!string.IsNullOrWhiteSpace(paymentMethod))
+            q = q.Where(o => o.PaymentMethod.Contains(paymentMethod));
 
         if (fromDate.HasValue)
             q = q.Where(o => o.OrderDate >= fromDate.Value.Date);
