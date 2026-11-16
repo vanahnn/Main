@@ -1,6 +1,7 @@
 using ForHer.Web.Areas.Admin.Models;
 using ForHer.Web.Models;
 using ForHer.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -8,6 +9,7 @@ namespace ForHer.Web.Areas.Admin.Controllers;
 
 // Quản trị Sản phẩm: xem danh sách, thêm, sửa, xóa + upload ảnh
 [Area("Admin")]
+[Authorize]
 public class ProductsController : Controller
 {
     private readonly IProductService _products;

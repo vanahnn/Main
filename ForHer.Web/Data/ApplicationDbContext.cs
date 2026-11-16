@@ -1,11 +1,13 @@
 using ForHer.Web.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace ForHer.Web.Data;
 
 // DbContext trung tâm: kết nối EF Core với SQL Server.
+// Kế thừa IdentityDbContext để có sẵn bảng Users/Roles (ASP.NET Core Identity).
 // Dùng bộ entity chính thức của dự án (namespace ForHer.Web.Models).
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : IdentityDbContext<AppUser, AppRole, string>
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
@@ -26,6 +28,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
     public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
+    public DbSet<Banner> Banners => Set<Banner>();
+    public DbSet<Policy> Policies => Set<Policy>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -178,6 +182,25 @@ public class ApplicationDbContext : DbContext
 
             e.HasOne(h => h.Order).WithMany(o => o.StatusHistories)
                 .HasForeignKey(h => h.OrderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Banner trang chủ
+        modelBuilder.Entity<Banner>(e =>
+        {
+            e.Property(b => b.Title).HasMaxLength(200).IsRequired();
+            e.Property(b => b.ImageUrl).HasMaxLength(255);
+            e.Property(b => b.LinkUrl).HasMaxLength(300);
+            e.Property(b => b.Description).HasMaxLength(300);
+        });
+
+        // Chính sách cửa hàng: Slug không trùng, nội dung lưu dạng text dài
+        modelBuilder.Entity<Policy>(e =>
+        {
+            e.Property(p => p.Title).HasMaxLength(200).IsRequired();
+            e.Property(p => p.Slug).HasMaxLength(250).IsRequired();
+            e.Property(p => p.PolicyType).HasMaxLength(50);
+
+            e.HasIndex(p => p.Slug).IsUnique();
         });
     }
 }

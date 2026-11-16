@@ -1,11 +1,13 @@
 using ForHer.Web.Areas.Admin.Models;
 using ForHer.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ForHer.Web.Areas.Admin.Controllers;
 
 // Quản trị Đơn hàng: xem danh sách, chi tiết, xác nhận/hủy và cập nhật trạng thái
 [Area("Admin")]
+[Authorize]
 public class OrdersController : Controller
 {
     private readonly IOrderService _orders;

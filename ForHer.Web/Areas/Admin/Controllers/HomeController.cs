@@ -1,10 +1,12 @@
 using ForHer.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ForHer.Web.Areas.Admin.Controllers;
 
 // Trang tổng quan khu quản trị
 [Area("Admin")]
+[Authorize]
 public class HomeController : Controller
 {
     private readonly IProductService _products;

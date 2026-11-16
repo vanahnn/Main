@@ -1,12 +1,14 @@
 using ForHer.Web.Areas.Admin.Models;
 using ForHer.Web.Models;
 using ForHer.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ForHer.Web.Areas.Admin.Controllers;
 
 // Quản trị Danh mục: xem danh sách, thêm, sửa, xóa
 [Area("Admin")]
+[Authorize]
 public class CategoriesController : Controller
 {
     private readonly ICategoryService _categories;

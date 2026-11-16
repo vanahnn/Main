@@ -1,6 +1,7 @@
 using ForHer.Web.Models;
 using ForHer.Web.Models.ViewModels;
 using ForHer.Web.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace ForHer.Web.Data;
@@ -8,10 +9,146 @@ namespace ForHer.Web.Data;
 // Nạp dữ liệu mẫu ban đầu vào CSDL (chỉ chạy khi bảng còn trống)
 public static class DbSeeder
 {
-    public static async Task SeedAsync(ApplicationDbContext db)
+    // Tài khoản quản trị mặc định (dùng cho lần đăng nhập đầu tiên)
+    public const string AdminRole = "Admin";
+    public const string StaffRole = "Staff";
+    public const string AdminEmail = "admin@forher.vn";
+    public const string AdminPassword = "Admin@123";
+
+    public static async Task SeedAsync(
+        ApplicationDbContext db,
+        RoleManager<AppRole> roleManager,
+        UserManager<AppUser> userManager)
     {
         await SeedCategoriesAndLookupsAsync(db);
         await SeedProductsAsync(db);
+        await SeedRolesAndAdminAsync(roleManager, userManager);
+        await SeedBannersAsync(db);
+        await SeedPoliciesAsync(db);
+    }
+
+    // Vai trò + tài khoản quản trị mẫu
+    private static async Task SeedRolesAndAdminAsync(
+        RoleManager<AppRole> roleManager,
+        UserManager<AppUser> userManager)
+    {
+        var roles = new[]
+        {
+            new AppRole(AdminRole) { Description = "Quản trị viên toàn quyền hệ thống" },
+            new AppRole(StaffRole) { Description = "Nhân viên xử lý đơn hàng và sản phẩm" }
+        };
+
+        foreach (var role in roles)
+        {
+            if (!await roleManager.RoleExistsAsync(role.Name!))
+                await roleManager.CreateAsync(role);
+        }
+
+        if (await userManager.FindByNameAsync("admin") is null)
+        {
+            var admin = new AppUser
+            {
+                UserName = "admin",
+                Email = AdminEmail,
+                EmailConfirmed = true,
+                FullName = "Quản trị viên",
+                IsActive = true,
+                CreatedAt = DateTime.Now
+            };
+
+            var result = await userManager.CreateAsync(admin, AdminPassword);
+            if (result.Succeeded)
+                await userManager.AddToRoleAsync(admin, AdminRole);
+        }
+    }
+
+    // Banner trang chủ mẫu
+    private static async Task SeedBannersAsync(ApplicationDbContext db)
+    {
+        if (await db.Banners.AnyAsync())
+            return;
+
+        db.Banners.AddRange(
+            new Banner
+            {
+                Title = "Bộ sưu tập Áo dài 2026",
+                ImageUrl = "/images/banner-1.png",
+                LinkUrl = "/Product?category=ao-dai",
+                Description = "Thanh lịch, tinh tế cho mọi dịp lễ",
+                DisplayOrder = 1,
+                IsActive = true
+            },
+            new Banner
+            {
+                Title = "Đầm dự tiệc sang trọng",
+                ImageUrl = "/images/banner-2.png",
+                LinkUrl = "/Product?category=dam",
+                Description = "Tôn lên vẻ đẹp quyến rũ của phái đẹp",
+                DisplayOrder = 2,
+                IsActive = true
+            },
+            new Banner
+            {
+                Title = "Ưu đãi mùa mới - Giảm đến 30%",
+                ImageUrl = "/images/banner-3.png",
+                LinkUrl = "/Product",
+                Description = "Săn ngay các mẫu hot với giá ưu đãi",
+                DisplayOrder = 3,
+                IsActive = true
+            });
+
+        await db.SaveChangesAsync();
+    }
+
+    // Chính sách cửa hàng mẫu
+    private static async Task SeedPoliciesAsync(ApplicationDbContext db)
+    {
+        if (await db.Policies.AnyAsync())
+            return;
+
+        db.Policies.AddRange(
+            new Policy
+            {
+                Title = "Chính sách đổi trả",
+                Slug = "chinh-sach-doi-tra",
+                PolicyType = "DoiTra",
+                Content = "Quý khách có thể đổi hoặc trả sản phẩm trong vòng 7 ngày kể từ ngày nhận hàng " +
+                          "với điều kiện sản phẩm còn nguyên tem mác, chưa qua sử dụng và giữ nguyên hộp đóng gói.",
+                DisplayOrder = 1,
+                IsActive = true
+            },
+            new Policy
+            {
+                Title = "Chính sách vận chuyển",
+                Slug = "chinh-sach-van-chuyen",
+                PolicyType = "VanChuyen",
+                Content = "Miễn phí vận chuyển cho đơn hàng từ 500.000đ trong nội thành. " +
+                          "Thời gian giao hàng dự kiến từ 1 - 3 ngày làm việc tuỳ khu vực.",
+                DisplayOrder = 2,
+                IsActive = true
+            },
+            new Policy
+            {
+                Title = "Chính sách bảo mật thông tin",
+                Slug = "chinh-sach-bao-mat",
+                PolicyType = "BaoMat",
+                Content = "ForHer cam kết bảo mật tuyệt đối thông tin khách hàng. " +
+                          "Mọi dữ liệu cá nhân chỉ được sử dụng cho mục đích xử lý đơn hàng và chăm sóc khách hàng.",
+                DisplayOrder = 3,
+                IsActive = true
+            },
+            new Policy
+            {
+                Title = "Hướng dẫn thanh toán",
+                Slug = "huong-dan-thanh-toan",
+                PolicyType = "ThanhToan",
+                Content = "Hỗ trợ thanh toán khi nhận hàng (COD) và chuyển khoản ngân hàng. " +
+                          "Vui lòng ghi rõ mã đơn hàng trong nội dung chuyển khoản để được xử lý nhanh nhất.",
+                DisplayOrder = 4,
+                IsActive = true
+            });
+
+        await db.SaveChangesAsync();
     }
 
     private static async Task SeedCategoriesAndLookupsAsync(ApplicationDbContext db)
