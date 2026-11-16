@@ -61,6 +61,23 @@ public static class DbSeeder
             if (result.Succeeded)
                 await userManager.AddToRoleAsync(admin, AdminRole);
         }
+
+        if (await userManager.FindByNameAsync("staff") is null)
+        {
+            var staff = new AppUser
+            {
+                UserName = "staff",
+                Email = "staff@forher.vn",
+                EmailConfirmed = true,
+                FullName = "Nhân viên Bán hàng",
+                IsActive = true,
+                CreatedAt = DateTime.Now
+            };
+
+            var result = await userManager.CreateAsync(staff, "Staff@123");
+            if (result.Succeeded)
+                await userManager.AddToRoleAsync(staff, StaffRole);
+        }
     }
 
     // Banner trang chủ mẫu

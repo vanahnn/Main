@@ -1,0 +1,95 @@
+@model IEnumerable<ForHer.Web.Models.Banner>
+@{
+    ViewData["Title"] = "Quản lý Banner quảng cáo";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1 fw-bold">Banner Quảng cáo & Khuyến mãi</h4>
+        <p class="text-muted small mb-0">Thiết lập hình ảnh slider trang chủ, chương trình khuyến mãi theo mùa</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary d-flex align-items-center gap-2">
+        <i class="bi bi-plus-lg"></i>
+        <span>Thêm banner mới</span>
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 80px;">Thứ tự</th>
+                    <th style="width: 160px;">Hình ảnh</th>
+                    <th>Tiêu đề & Mô tả</th>
+                    <th>Liên kết</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-end">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Chưa có banner nào. Bấm "Thêm banner mới" để tạo.</td>
+                    </tr>
+                }
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-muted text-center">#@b.DisplayOrder</td>
+                        <td>
+                            <img src="@(b.ImageUrl ?? "/images/banner-1.png")" alt="@b.Title" class="rounded border" style="width: 140px; height: 60px; object-fit: cover;" />
+                        </td>
+                        <td>
+                            <div class="fw-semibold text-dark">@b.Title</div>
+                            @if (!string.IsNullOrEmpty(b.Description))
+                            {
+                                <div class="small text-muted text-truncate" style="max-width: 320px;">@b.Description</div>
+                            }
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(b.LinkUrl))
+                            {
+                                <a href="@b.LinkUrl" target="_blank" class="small text-decoration-none">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i>@b.LinkUrl
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            @if (b.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success px-2 py-1"><i class="bi bi-eye me-1"></i>Đang hiển thị</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary px-2 py-1"><i class="bi bi-eye-slash me-1"></i>Đang ẩn</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a asp-action="Edit" asp-route-id="@b.Id" class="btn btn-outline-secondary" title="Sửa banner">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="ToggleActive" asp-route-id="@b.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-@(b.IsActive ? "warning" : "success")" title="@(b.IsActive ? "Ẩn banner" : "Hiển thị")">
+                                        <i class="bi bi-@(b.IsActive ? "eye-slash" : "eye")"></i>
+                                    </button>
+                                </form>
+                                <form asp-action="Delete" asp-route-id="@b.Id" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa banner này vĩnh viễn?');">
+                                    <button type="submit" class="btn btn-outline-danger" title="Xóa banner">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

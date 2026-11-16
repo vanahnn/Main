@@ -1,0 +1,82 @@
+@model ForHer.Web.Areas.Admin.Models.PolicyFormVM
+@{
+    ViewData["Title"] = "Thêm Chính sách mới";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-file-earmark-text text-primary me-2"></i>Thêm mới Chính sách</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="Title" class="form-label fw-semibold"></label> <span class="text-danger">*</span>
+                            <input asp-for="Title" id="policyTitle" class="form-control" placeholder="ví dụ: Chính sách Đổi trả & Hoàn tiền" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="PolicyType" class="form-label fw-semibold"></label>
+                            <select asp-for="PolicyType" class="form-select">
+                                <option value="Đổi trả">Đổi trả</option>
+                                <option value="Vận chuyển">Vận chuyển</option>
+                                <option value="Bảo hành">Bảo hành</option>
+                                <option value="Bảo mật">Bảo mật</option>
+                                <option value="Hướng dẫn">Hướng dẫn</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Slug" class="form-label fw-semibold"></label> <span class="text-danger">*</span>
+                            <input asp-for="Slug" id="policySlug" class="form-control" placeholder="chinh-sach-doi-tra" />
+                            <span asp-validation-for="Slug" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Content" class="form-label fw-semibold"></label> <span class="text-danger">*</span>
+                            <textarea asp-for="Content" class="form-control" rows="8" placeholder="Nhập đầy đủ nội dung điều khoản chính sách..."></textarea>
+                            <span asp-validation-for="Content" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="DisplayOrder" class="form-label fw-semibold"></label>
+                            <input asp-for="DisplayOrder" type="number" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6 d-flex align-items-center">
+                            <div class="form-check form-switch mt-3">
+                                <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+                                <label asp-for="IsActive" class="form-check-label fw-medium"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-outline-secondary">Hủy bỏ</a>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Lưu chính sách</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Tự động sinh slug từ tiêu đề
+        document.getElementById('policyTitle').addEventListener('input', function() {
+            var slug = this.value.toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[đĐ]/g, 'd')
+                .replace(/[^a-z0-9\s-]/g, '')
+                .trim()
+                .replace(/\s+/g, '-');
+            document.getElementById('policySlug').value = slug;
+        });
+    </script>
+}
