@@ -7,7 +7,7 @@ namespace ForHer.Web.Areas.Admin.Controllers;
 
 // Quản trị Đơn hàng: xem danh sách, chi tiết, xác nhận/hủy và cập nhật trạng thái
 [Area("Admin")]
-[Authorize]
+[Authorize(Roles = "Admin,Staff")]
 public class OrdersController : Controller
 {
     private readonly IOrderService _orders;

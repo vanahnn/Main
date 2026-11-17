@@ -9,7 +9,7 @@ namespace ForHer.Web.Areas.Admin.Controllers;
 
 // Trang tổng quan khu quản trị & Báo cáo doanh thu
 [Area("Admin")]
-[Authorize]
+[Authorize(Roles = "Admin,Staff")]
 public class HomeController : Controller
 {
     private readonly ApplicationDbContext _db;

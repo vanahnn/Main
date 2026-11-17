@@ -8,7 +8,7 @@ namespace ForHer.Web.Areas.Admin.Controllers;
 
 // Quản trị Danh mục: xem danh sách, thêm, sửa, xóa
 [Area("Admin")]
-[Authorize]
+[Authorize(Roles = "Admin,Staff")]
 public class CategoriesController : Controller
 {
     private readonly ICategoryService _categories;

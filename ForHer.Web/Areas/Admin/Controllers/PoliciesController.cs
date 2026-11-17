@@ -9,7 +9,7 @@ namespace ForHer.Web.Areas.Admin.Controllers;
 
 // Quản trị Chính sách cửa hàng (Đổi trả, Vận chuyển, Bảo mật, Hướng dẫn chọn size)
 [Area("Admin")]
-[Authorize]
+[Authorize(Roles = "Admin,Staff")]
 public class PoliciesController : Controller
 {
     private readonly ApplicationDbContext _db;

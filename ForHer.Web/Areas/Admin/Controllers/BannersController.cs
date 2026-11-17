@@ -10,7 +10,7 @@ namespace ForHer.Web.Areas.Admin.Controllers;
 
 // Quản trị Banner quảng cáo / Khuyến mãi trang chủ
 [Area("Admin")]
-[Authorize]
+[Authorize(Roles = "Admin,Staff")]
 public class BannersController : Controller
 {
     private readonly ApplicationDbContext _db;

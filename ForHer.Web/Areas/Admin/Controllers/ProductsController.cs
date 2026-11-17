@@ -9,7 +9,7 @@ namespace ForHer.Web.Areas.Admin.Controllers;
 
 // Quản trị Sản phẩm: xem danh sách, thêm, sửa, xóa + upload ảnh
 [Area("Admin")]
-[Authorize]
+[Authorize(Roles = "Admin,Staff")]
 public class ProductsController : Controller
 {
     private readonly IProductService _products;
