@@ -88,10 +88,29 @@
                         @Model.Title
                     </h2>
 
-                    <div class="policy-content text-dark" style="font-size: 15.5px; line-height: 1.85;">
-                        @foreach (var paragraph in (Model.Content ?? "").Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries))
+                    <div class="policy-content text-dark" style="font-size: 15px; line-height: 1.85;">
+                        @foreach (var rawLine in (Model.Content ?? "").Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries))
                         {
-                            <p class="mb-3">@paragraph</p>
+                            var line = rawLine.Trim();
+                            if (string.IsNullOrWhiteSpace(line)) continue;
+
+                            bool isHeader = line.StartsWith("1.") || line.StartsWith("2.") || line.StartsWith("3.") ||
+                                            line.StartsWith("4.") || line.StartsWith("5.") || line.StartsWith("6.") ||
+                                            line.StartsWith("7.") || line.StartsWith("8.") || line.StartsWith("9.") ||
+                                            line.StartsWith("I.") || line.StartsWith("II.") || line.StartsWith("III.") ||
+                                            line.StartsWith("IV.") || line.StartsWith("V.") || line.StartsWith("Điều ") ||
+                                            (line.Length < 70 && (line.EndsWith(":") || line.Equals(line.ToUpper(), StringComparison.Ordinal)));
+
+                            if (isHeader)
+                            {
+                                <h5 class="fw-bold font-serif mt-4 mb-2" style="font-size: 1.15rem; color: #2C2C2C;">
+                                    <i class="bi bi-dot me-1" style="color: var(--brand-primary); font-size: 1.4rem; vertical-align: middle;"></i>@line
+                                </h5>
+                            }
+                            else
+                            {
+                                <p class="mb-2" style="color: #3D3D3D;">@line</p>
+                            }
                         }
                     </div>
 

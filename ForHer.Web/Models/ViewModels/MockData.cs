@@ -1,6 +1,6 @@
 namespace ForHer.Web.Models.ViewModels;
 
-// DỮ LIỆU MẪU phục vụ dựng giao diện Storefront Tuần 4.
+// DỮ LIỆU SẢN PHẨM THỰC TẾ FOR HER (ĐỒNG BỘ VỚI FORHERSHOP.VN)
 public static class MockData
 {
     public static List<CategoryVM> Categories { get; } = new()
@@ -24,59 +24,54 @@ public static class MockData
 
     public static List<ProductVM> Products { get; } = new()
     {
-        new ProductVM { Id = 1, Name = "Áo dài lụa tơ tằm thêu hoa sen", Category = "Áo dài", Price = 890000, OldPrice = 1150000,
-            Material = "Lụa tơ tằm thượng hạng", InStock = true, Sizes = SizesStd(), Gallery = Gallery(1, 1),
-            Colors = Colors(("Hồng phấn", "#f8c8dc"), ("Trắng ngọc", "#fdfbf7"), ("Xanh mint", "#c1e1c1")),
-            Description = "Áo dài lụa tơ tằm cao cấp dệt hoa chìm tinh tế, phom dáng đương đại tôn dáng thanh thoát của nàng thơ Việt." },
+        new ProductVM { Id = 1, Name = "Áo dài Mộc Tâm cổ 2 lớp", Category = "Áo dài", Price = 890000, OldPrice = 1150000,
+            Material = "Lụa tơ tằm phối cổ 2 lớp cao cấp", InStock = true, Sizes = SizesStd(), Gallery = Gallery(1, 1),
+            Colors = Colors(("Xanh rêu", "#4A5D4E"), ("Hồng phấn", "#F4C2C2")),
+            Description = "Thiết kế áo dài Mộc Tâm độc quyền For Her với chi tiết cổ 2 lớp trang nhã, tà áo thướt tha dệt vân chìm tinh tế tôn vóc dáng thanh xuân của nàng thơ Việt." },
             
-        new ProductVM { Id = 2, Name = "Đầm dạ tiệc nhung cổ vuông quý phái", Category = "Đầm", Price = 750000, OldPrice = 940000,
-            Material = "Nhung tuyết cao cấp", InStock = true, Sizes = SizesStd(), Gallery = Gallery(2, 2),
-            Colors = Colors(("Đỏ rượu vang", "#6a1b29"), ("Đen huyền bí", "#1e1e1e")),
-            Description = "Đầm nhung tuyết dáng midi cổ vuông thanh lịch, tôn bờ vai ngọc và đường cong duyên dáng trong các buổi dạ tiệc." },
+        new ProductVM { Id = 2, Name = "Đầm xòe hoa cổ ve tay ngắn", Category = "Đầm", Price = 750000, OldPrice = 950000,
+            Material = "Voan tơ dệt hoa mùa hạ thoáng mát", InStock = true, Sizes = SizesStd(), Gallery = Gallery(2, 2),
+            Colors = Colors(("Hoa lam trắng", "#7FA4C0"), ("Hoa trà", "#E5A9A9")),
+            Description = "Đầm xòe nữ tính với thiết kế cổ ve thanh lịch, thắt nơ eo nhẹ nhàng, chất liệu voan tơ bay bổng phù hợp dạo phố, du lịch và đi làm công sở." },
             
-        new ProductVM { Id = 3, Name = "Áo sơ mi lụa voan kính tay bồng", Category = "Áo sơ mi", Price = 520000,
-            Material = "Lụa Voan tơ cao cấp", InStock = true, Sizes = SizesStd(), Gallery = Gallery(3, 3),
-            Colors = Colors(("Trắng ngọc", "#ffffff"), ("Beige ấm", "#e8ded2")),
-            Description = "Sơ mi lụa voan tơ mềm mại thoáng mát, tay bồng nhẹ nhàng mang đến khí chất quý cô công sở hiện đại." },
+        new ProductVM { Id = 3, Name = "Áo sơ mi sọc kẻ cổ sen tròn", Category = "Áo sơ mi", Price = 480000, OldPrice = 580000,
+            Material = "Cotton thô lụa kẻ sọc thoáng mát", InStock = true, Sizes = SizesStd(), Gallery = Gallery(3, 3),
+            Colors = Colors(("Sọc xanh pastel", "#88A7BA"), ("Sọc be kem", "#D1C2A5")),
+            Description = "Áo sơ mi tay con thiết kế cổ sen tròn duyên dáng, họa tiết kẻ sọc trang nhã mang lại vẻ ngoài trẻ trung, thanh thuần cho nàng công sở." },
             
-        new ProductVM { Id = 4, Name = "Chân váy chữ A lụa nhung dáng dài", Category = "Chân váy", Price = 420000, OldPrice = 560000,
-            Material = "Lụa nhung dệt mịn", InStock = true, Sizes = SizesStd(), Gallery = Gallery(4, 4),
-            Colors = Colors(("Kem sữa", "#f5eee6"), ("Đen nhung", "#222222")),
-            Description = "Chân váy chữ A cạp cao lưng tôn eo, chất liệu lụa nhung mềm rủ bay bổng tự nhiên khi sải bước." },
+        new ProductVM { Id = 4, Name = "Chân váy xếp ly dáng dài kèm thắt lưng", Category = "Chân váy", Price = 520000, OldPrice = 620000,
+            Material = "Kaki tuyết hàn dập ly cao cấp", InStock = true, Sizes = SizesStd(), Gallery = Gallery(4, 4),
+            Colors = Colors(("Kem beige", "#E8DDD3"), ("Đen tuyền", "#1E1E1E")),
+            Description = "Chân váy midi xếp ly nhuyễn tinh tế, đi kèm dây nịt da mảnh ForHer sang trọng, cạp cao tôn dáng hoàn hảo khi phối cùng áo sơ mi hoặc áo kiểu." },
             
-        new ProductVM { Id = 5, Name = "Áo dài gấm champagne dáng suông", Category = "Áo dài", Price = 920000, OldPrice = 1200000,
-            Material = "Gấm tơ dệt kim hoa chìm", InStock = true, Sizes = SizesStd(), Gallery = Gallery(5, 1),
-            Colors = Colors(("Trắng ngà", "#fdf6ec"), ("Hồng sen", "#fad2d8")),
-            Description = "Áo dài gấm cao cấp dáng suông phóng khoáng thời thượng, hoa văn dệt chìm sang trọng cho ngày lễ hội." },
+        new ProductVM { Id = 5, Name = "Áo dài lụa Ngọc An chấm bi", Category = "Áo dài", Price = 850000, OldPrice = 1050000,
+            Material = "Lụa tơ gấm dệt bi nổi sang trọng", InStock = true, Sizes = SizesStd(), Gallery = Gallery(5, 1),
+            Colors = Colors(("Vàng kem", "#E9D8A6"), ("Xanh mint", "#C2E0C6")),
+            Description = "BST Áo dài Ngọc An với họa tiết chấm bi kinh điển trên nền lụa óng ả, cúc bọc thủ công tỉ mỉ tôn nét đẹp đài các, dịu dàng." },
             
-        new ProductVM { Id = 6, Name = "Đầm midi lụa tơ tằm cổ yếm rủ", Category = "Đầm", Price = 680000, OldPrice = 750000,
-            Material = "Lụa tơ tằm satin", InStock = true, Sizes = SizesStd(), Gallery = Gallery(6, 2),
-            Colors = Colors(("Nâu mocha", "#4a3b32"), ("Vàng champagne", "#e6c280")),
-            Description = "Đầm lụa midi tôn đường nét uyển chuyển, bề mặt lụa óng ả sang trọng chuẩn phong cách Quiet Luxury." },
+        new ProductVM { Id = 6, Name = "Đầm thêu hoa nổi cổ tim tay ngắn", Category = "Đầm", Price = 790000, OldPrice = 980000,
+            Material = "Linen tơ thêu hoa thủ công", InStock = true, Sizes = SizesStd(), Gallery = Gallery(6, 2),
+            Colors = Colors(("Xanh cốm", "#B5C99A"), ("Hồng đào", "#EBB1A5")),
+            Description = "Đầm xòe cổ tim ngọt ngào, điểm xuyết hoa thêu tay thủ công tinh xảo nơi chân váy và ngực áo, phom dáng chuẩn che khuyết điểm hoàn hảo." },
             
-        new ProductVM { Id = 7, Name = "Áo dài cách tân đính cúc ngọc trai", Category = "Áo dài", Price = 820000,
-            Material = "Voan tơ gấm dệt", InStock = true, Sizes = SizesStd(), Gallery = Gallery(7, 1),
-            Colors = Colors(("Đỏ For Her", "#A6211A"), ("Trắng kem", "#fdfbf7")),
-            Description = "Thiết kế áo dài cách tân trẻ trung, đính ngọc trai thủ công tỉ mỉ tôn trọn khí chất thanh thuần của người mặc." },
+        new ProductVM { Id = 7, Name = "Áo dài Thanh An bi dáng suông", Category = "Áo dài", Price = 820000, OldPrice = 990000,
+            Material = "Lụa cát dệt chấm bi mờ cao cấp", InStock = true, Sizes = SizesStd(), Gallery = Gallery(7, 1),
+            Colors = Colors(("Hồng phấn", "#F4C2C2"), ("Trắng ngà", "#FDF8F0")),
+            Description = "Áo dài dáng suông hiện đại phong cách Quiet Luxury, chất lụa mềm mại rủ nhẹ, mang lại cảm giác thoải mái tối đa cho ngày lễ hội hoặc dạo phố." },
             
-        new ProductVM { Id = 8, Name = "Chân váy xếp ly lụa tơ dập ly tinh tế", Category = "Chân váy", Price = 480000, OldPrice = 565000,
-            Material = "Chiffon tơ dập ly", InStock = true, Sizes = SizesStd(), Gallery = Gallery(8, 4),
-            Colors = Colors(("Kem ngà", "#FAF8F5"), ("Xám tro", "#9a9a9a")),
-            Description = "Chân váy dập ly nhỏ đều tăm tắp, phom dáng xòe bay bổng, dễ dàng kết hợp cùng áo sơ mi lụa hoặc áo len mỏng." },
+        new ProductVM { Id = 8, Name = "Chân váy 2 ly suông kèm thắt lưng", Category = "Chân váy", Price = 490000, OldPrice = 590000,
+            Material = "Tuyết mưa cao cấp chống nhăn", InStock = true, Sizes = SizesStd(), Gallery = Gallery(8, 4),
+            Colors = Colors(("Nâu tây", "#8C6D58"), ("Trắng kem", "#F7F4EF")),
+            Description = "Chân váy suông xếp 2 ly tinh tế nơi cạp trước, kèm nịt thời trang đồng điệu, phom dáng công sở chuẩn mực dễ kết hợp với mọi kiểu áo." },
             
-        new ProductVM { Id = 9, Name = "Chân váy lụa satin xẻ tà quyến rũ", Category = "Chân váy", Price = 450000, OldPrice = 520000,
-            Material = "Lụa Satin cao cấp", InStock = true, Sizes = SizesStd(), Gallery = Gallery(4, 4),
-            Colors = Colors(("Beige ấm", "#d8c4b6"), ("Đen", "#222222")),
-            Description = "Chân váy lụa satin bóng mờ cao cấp, phom dáng ôm xòe nhẹ xẻ tà tinh tế tôn vóc dáng thon dài." },
+        new ProductVM { Id = 9, Name = "Áo sơ mi công sở cổ bẻ tay con", Category = "Áo sơ mi", Price = 450000, OldPrice = 520000,
+            Material = "Lụa cát mềm mịn chống nhăn", InStock = true, Sizes = SizesStd(), Gallery = Gallery(9, 3),
+            Colors = Colors(("Trắng ngọc", "#FFFFFF"), ("Xanh pastel", "#A8D5E5")),
+            Description = "Áo sơ mi công sở cổ bẻ thanh lịch, thiết kế tay con trẻ trung, dễ dàng phối cùng chân váy bút chì hoặc quần âu." },
             
-        new ProductVM { Id = 10, Name = "Chân váy bút chì dạ tweed công sở", Category = "Chân váy", Price = 490000,
-            Material = "Dạ Tweed dệt kim cao cấp", InStock = true, Sizes = SizesStd(), Gallery = Gallery(8, 4),
-            Colors = Colors(("Trắng kem", "#fdfbf7"), ("Đen phối ánh kim", "#222222")),
-            Description = "Chân váy bút chì vải dạ tweed cao cấp, đường may tinh tế thanh lịch nơi công sở và sự kiện quan trọng." },
-
-        new ProductVM { Id = 11, Name = "Áo sơ mi lụa tơ Ý cổ nơ quý phái", Category = "Áo sơ mi", Price = 580000, OldPrice = 690000,
-            Material = "Lụa tơ Ý dệt mịn", InStock = true, Sizes = SizesStd(), Gallery = Gallery(3, 3),
-            Colors = Colors(("Hồng pastel", "#f8c8dc"), ("Trắng sữa", "#fdfbf7")),
-            Description = "Áo sơ mi lụa tơ Ý cao cấp thắt nơ cổ trang nhã, phom dáng chuẩn mực cho quý cô công sở và hội họp thanh lịch." },
+        new ProductVM { Id = 10, Name = "Chân váy tầng xòe thêu hoa nhí", Category = "Chân váy", Price = 550000, OldPrice = 680000,
+            Material = "Chiffon tơ dệt hoa nhí cao cấp", InStock = true, Sizes = SizesStd(), Gallery = Gallery(10, 4),
+            Colors = Colors(("Trắng tinh khôi", "#FFFFFF"), ("Kem nhạt", "#FAF5EC")),
+            Description = "Chân váy dáng xòe tầng nữ tính, chi tiết thêu hoa nhí tỉ mỉ, thích hợp cho những buổi dạo phố nhẹ nhàng hay tiệc trà chiều." },
     };
 }

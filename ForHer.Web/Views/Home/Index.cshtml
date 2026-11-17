@@ -3,42 +3,52 @@
     ViewData["Title"] = "Trang chủ";
 }
 
-<!-- ========== 1. HERO BANNER CHUẨN XÁC HAGOO (FULL TOÀN MÀN HÌNH LAPTOP, TỐI GIẢN & SANG TRỌNG) ========== -->
-<section class="hero-banner">
-    <!-- Slide 1: TỦ ĐỒ THÔNG MINH -->
-    <div class="hero-slide active" style="background-image: url('/images/banner_forher_warm.jpg');">
-        <div class="hero-gradient-overlay"></div>
-        <div class="hero-content">
-            <div class="hero-hagoo-block">
-                <div class="hero-brand">F O R &nbsp; H E R</div>
-                <h1 class="hero-title">TỦ ĐỒ THÔNG MINH</h1>
-                <p class="hero-desc">
-                    BỘ SƯU TẬP ÁO DÀI ĐƯƠNG ĐẠI VÀ THỜI TRANG THIẾT KẾ DÀNH CHO PHÁI ĐẸP, THANH LỊCH TRONG TỪNG KHOẢNH KHẮC TỪ CÔNG SỞ ĐẾN DẠ TIỆC
-                </p>
-                <a href="#new-arrivals" class="btn-hagoo-minimal">KHÁM PHÁ NGAY</a>
-            </div>
+<!-- ========== 1. HERO BANNER CHUẨN XÁC FOR HER (TỰ CO GIÃN 100%, ĐẦY ĐỦ NÚT CHUYỂN TIẾP TRƯỚC / SAU) ========== -->
+<section class="hero-banner" id="heroBanner" onmouseenter="pauseHeroSlider()" onmouseleave="resumeHeroSlider()">
+    <div class="hero-slider-track">
+        <!-- Slide 1: BST Áo Dài Vân Hạ 2026 -->
+        <div class="hero-slide active">
+            <a asp-controller="Product" asp-action="Index" asp-route-q="Vân Hạ" title="BST Áo Dài Vân Hạ 2026">
+                <img src="/images/hero-banner-1.jpg" alt="BST Áo Dài Vân Hạ 2026" class="hero-banner-img" />
+            </a>
+        </div>
+
+        <!-- Slide 2: Áo Dài Trang Phục Duyên Việt -->
+        <div class="hero-slide">
+            <a asp-controller="Product" asp-action="Index" asp-route-category="Áo dài" title="Nét Duyên Áo Dài 2026">
+                <img src="/images/hero-banner-2.jpg" alt="Nét Duyên Áo Dài 2026" class="hero-banner-img" />
+            </a>
+        </div>
+
+        <!-- Slide 3: BST Điểm Xuân Thời Trang -->
+        <div class="hero-slide">
+            <a asp-controller="Product" asp-action="Index" asp-route-filter="new" title="BST Điểm Xuân 2026">
+                <img src="/images/hero-banner-3.jpg" alt="BST Điểm Xuân 2026" class="hero-banner-img" />
+            </a>
+        </div>
+
+        <!-- Slide 4: BST Mùa Lễ Hội -->
+        <div class="hero-slide">
+            <a asp-controller="Product" asp-action="Index" asp-route-category="Đầm" title="BST Đầm Mùa Lễ Hội">
+                <img src="/images/hero-banner-4.jpg" alt="BST Đầm Mùa Lễ Hội" class="hero-banner-img" />
+            </a>
         </div>
     </div>
 
-    <!-- Slide 2: NÉT DUYÊN ÁO DÀI -->
-    <div class="hero-slide" style="background-image: url('/images/banner_forher_warm.jpg'); background-position: center;">
-        <div class="hero-gradient-overlay"></div>
-        <div class="hero-content">
-            <div class="hero-hagoo-block">
-                <div class="hero-brand">F O R &nbsp; H E R</div>
-                <h1 class="hero-title">NÉT DUYÊN ÁO DÀI</h1>
-                <p class="hero-desc">
-                    CHẤT LIỆU TƠ LỤA THƯỢNG HẠNG KẾT HỢP ĐƯỜNG MAY THỦ CÔNG CHUẨN MỰC, TÔN VINH KHÍ CHẤT THANH THUẦN CỦA NÀNG THƠ VIỆT
-                </p>
-                <a asp-controller="Product" asp-action="Index" asp-route-category="Áo dài" class="btn-hagoo-minimal">XEM BỘ SƯU TẬP</a>
-            </div>
-        </div>
-    </div>
+    <!-- Nút điều hướng chuyển tiếp Trước / Sau (Next & Prev) -->
+    <button type="button" class="hero-arrow hero-arrow-prev" onclick="prevSlide()" aria-label="Slide trước" title="Slide trước">
+        <i class="bi bi-chevron-left"></i>
+    </button>
+    <button type="button" class="hero-arrow hero-arrow-next" onclick="nextSlide()" aria-label="Slide tiếp theo" title="Slide tiếp theo">
+        <i class="bi bi-chevron-right"></i>
+    </button>
 
     <!-- Thanh điều hướng chấm slide -->
     <div class="hero-nav-dots">
         <div class="hero-dot active" onclick="goToSlide(0)"></div>
         <div class="hero-dot" onclick="goToSlide(1)"></div>
+        <div class="hero-dot" onclick="goToSlide(2)"></div>
+        <div class="hero-dot" onclick="goToSlide(3)"></div>
     </div>
 </section>
 

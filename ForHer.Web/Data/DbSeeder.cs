@@ -124,6 +124,27 @@ public static class DbSeeder
         if (await db.Policies.AnyAsync())
             return;
 
+        var jsonPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "data", "policies.json");
+        if (File.Exists(jsonPath))
+        {
+            try
+            {
+                var json = await File.ReadAllTextAsync(jsonPath);
+                var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                var list = System.Text.Json.JsonSerializer.Deserialize<List<Policy>>(json, options);
+                if (list != null && list.Count > 0)
+                {
+                    db.Policies.AddRange(list);
+                    await db.SaveChangesAsync();
+                    return;
+                }
+            }
+            catch
+            {
+                // Fallback xuống các chính sách mặc định bên dưới nếu đọc file có sự cố
+            }
+        }
+
         db.Policies.AddRange(
             new Policy
             {

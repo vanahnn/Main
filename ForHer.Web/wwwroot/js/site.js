@@ -2,8 +2,10 @@
 // TƯƠNG TÁC GIAO DIỆN FOR HER HAGOO STYLE
 // ==========================================================================
 
-// 1. CHUYỂN SLIDE BANNER HERO
+// 1. CHUYỂN SLIDE BANNER HERO FOR HER
 var currentSlide = 0;
+var heroSliderTimer = null;
+
 function goToSlide(index) {
     var slides = document.querySelectorAll('.hero-slide');
     var dots = document.querySelectorAll('.hero-dot');
@@ -12,20 +14,48 @@ function goToSlide(index) {
     slides.forEach(function (s) { s.classList.remove('active'); });
     dots.forEach(function (d) { d.classList.remove('active'); });
 
-    currentSlide = index % slides.length;
+    currentSlide = (index + slides.length) % slides.length;
     slides[currentSlide].classList.add('active');
     if (dots[currentSlide]) {
         dots[currentSlide].classList.add('active');
     }
 }
 
-// Tự động chuyển slide mỗi 7 giây nếu có hơn 1 slide
-setInterval(function () {
-    var slides = document.querySelectorAll('.hero-slide');
-    if (slides && slides.length > 1) {
-        goToSlide(currentSlide + 1);
+function nextSlide() {
+    goToSlide(currentSlide + 1);
+}
+
+function prevSlide() {
+    goToSlide(currentSlide - 1);
+}
+
+function startHeroSlider() {
+    if (heroSliderTimer) clearInterval(heroSliderTimer);
+    heroSliderTimer = setInterval(function () {
+        var slides = document.querySelectorAll('.hero-slide');
+        if (slides && slides.length > 1) {
+            nextSlide();
+        }
+    }, 6000);
+}
+
+function pauseHeroSlider() {
+    if (heroSliderTimer) {
+        clearInterval(heroSliderTimer);
+        heroSliderTimer = null;
     }
-}, 7000);
+}
+
+function resumeHeroSlider() {
+    startHeroSlider();
+}
+
+// Khởi chạy slider tự động ngay khi tải trang
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startHeroSlider);
+} else {
+    startHeroSlider();
+}
 
 // 2. CHỌN SIZE TRÊN PRODUCT CARD (HAGOO QUICK SIZE ACTION)
 function selectSize(pill) {
