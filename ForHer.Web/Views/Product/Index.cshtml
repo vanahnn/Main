@@ -30,8 +30,12 @@
         </nav>
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
             <div>
-                <h1 class="page-banner-title">@(string.IsNullOrEmpty(category) ? "Tất Cả Sản Phẩm" : category)</h1>
-                @if (!string.IsNullOrEmpty(keyword))
+                <h1 class="page-banner-title">@(ViewBag.BannerTitle ?? (string.IsNullOrEmpty(category) ? "Tất Cả Sản Phẩm" : category))</h1>
+                @if (!string.IsNullOrEmpty(ViewBag.BannerDesc as string))
+                {
+                    <p class="page-banner-desc">@ViewBag.BannerDesc</p>
+                }
+                else if (!string.IsNullOrEmpty(keyword))
                 {
                     <p class="page-banner-desc">Kết quả tìm kiếm cho từ khóa: <strong class="text-dark">“@keyword”</strong></p>
                 }

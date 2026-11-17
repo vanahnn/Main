@@ -73,5 +73,10 @@ public static class MockData
             Material = "Dạ Tweed dệt kim cao cấp", InStock = true, Sizes = SizesStd(), Gallery = Gallery(8, 4),
             Colors = Colors(("Trắng kem", "#fdfbf7"), ("Đen phối ánh kim", "#222222")),
             Description = "Chân váy bút chì vải dạ tweed cao cấp, đường may tinh tế thanh lịch nơi công sở và sự kiện quan trọng." },
+
+        new ProductVM { Id = 11, Name = "Áo sơ mi lụa tơ Ý cổ nơ quý phái", Category = "Áo sơ mi", Price = 580000, OldPrice = 690000,
+            Material = "Lụa tơ Ý dệt mịn", InStock = true, Sizes = SizesStd(), Gallery = Gallery(3, 3),
+            Colors = Colors(("Hồng pastel", "#f8c8dc"), ("Trắng sữa", "#fdfbf7")),
+            Description = "Áo sơ mi lụa tơ Ý cao cấp thắt nơ cổ trang nhã, phom dáng chuẩn mực cho quý cô công sở và hội họp thanh lịch." },
     };
 }

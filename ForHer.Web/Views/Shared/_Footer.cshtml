@@ -19,17 +19,17 @@
                     <li><a asp-controller="Home" asp-action="Index">Giới thiệu For Her</a></li>
                     <li><a asp-controller="Product" asp-action="Index">Tất cả sản phẩm</a></li>
                     <li><a asp-controller="Product" asp-action="Index" asp-route-category="Áo dài">Bộ sưu tập Áo Dài</a></li>
-                    <li><a href="#services-block">Hệ thống Showroom</a></li>
+                    <li><a href="/#services-block">Hệ thống Showroom</a></li>
                 </ul>
             </div>
 
             <div>
                 <div class="footer-title">Chính Sách Khách Hàng</div>
                 <ul class="footer-links">
-                    <li><a href="#">Chính sách đổi trả trong 7 ngày</a></li>
-                    <li><a href="#">Chính sách vận chuyển toàn quốc</a></li>
-                    <li><a href="#">Miễn phí giao hàng từ 500.000₫</a></li>
-                    <li><a href="#">Bảng hướng dẫn chọn size chuẩn</a></li>
+                    <li><a asp-controller="Home" asp-action="Policy" asp-route-slug="chinh-sach-doi-tra">Chính sách đổi trả trong 7 ngày</a></li>
+                    <li><a asp-controller="Home" asp-action="Policy" asp-route-slug="chinh-sach-van-chuyen">Chính sách vận chuyển toàn quốc</a></li>
+                    <li><a asp-controller="Home" asp-action="Policy" asp-route-slug="chinh-sach-bao-mat">Chính sách bảo mật thông tin</a></li>
+                    <li><a asp-controller="Home" asp-action="Policy" asp-route-slug="chinh-sach-kiem-hang">Chính sách đồng kiểm khi nhận hàng</a></li>
                 </ul>
             </div>
 
