@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Sản phẩm yêu thích (Wishlist)";
+}
+
+<!-- BANNER ĐẦU TRANG -->
+<section class="page-banner">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index">Sản phẩm</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Danh sách yêu thích</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+            <div>
+                <span class="section-eyebrow text-uppercase text-muted" style="letter-spacing: 2px; font-size: 12px;">BỘ SƯU TẬP RIÊNG CỦA NÀNG &bull; WISHLIST</span>
+                <h1 class="page-banner-title mt-1 mb-2">Sản Phẩm Yêu Thích</h1>
+                <p class="page-banner-desc mb-0">Lưu giữ những thiết kế nàng tâm đắc nhất. Sẵn sàng hoàn thiện phong cách Quiet Luxury bất cứ lúc nào.</p>
+            </div>
+            <span class="count-pill" id="wishlistBadgePill">0 thiết kế</span>
+        </div>
+    </div>
+</section>
+
+<div class="container my-4 my-md-5">
+    <!-- THANH TÁC VỤ KHI CÓ SẢN PHẨM -->
+    <div id="wishlistHeaderActions" class="d-none justify-content-between align-items-center pb-3 mb-4 border-bottom flex-wrap gap-3">
+        <div class="text-muted" style="font-size: 14.5px;">
+            Nàng đang lưu <strong class="text-dark" id="wishlistTotalCount">0</strong> thiết kế trong danh sách mong muốn.
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Product" asp-action="Index" class="btn btn-sm btn-outline-secondary px-3 py-2" style="border-radius: 999px;">
+                <i class="bi bi-arrow-left me-1"></i> Khám phá thêm
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-danger px-3 py-2" onclick="clearWishlistConfirm()" style="border-radius: 999px;">
+                <i class="bi bi-trash3 me-1"></i> Xóa tất cả
+            </button>
+        </div>
+    </div>
+
+    <!-- DANH SÁCH SẢN PHẨM YÊU THÍCH -->
+    <div id="wishlistGrid" class="row g-3 g-md-4">
+        <!-- Được render bằng JavaScript từ localStorage -->
+    </div>
+
+    <!-- KHUNG HIỂN THỊ KHI DANH SÁCH TRỐNG -->
+    <div id="wishlistEmpty" class="text-center py-5 my-4 d-none">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 88px; height: 88px; background: rgba(197, 168, 128, 0.12); color: var(--brand-primary); font-size: 2.5rem;">
+            <i class="bi bi-heart"></i>
+        </div>
+        <h3 class="font-serif fw-bold text-dark mb-2" style="font-size: 1.5rem;">Danh sách yêu thích của nàng đang trống</h3>
+        <p class="text-muted mx-auto mb-4" style="max-width: 520px; font-size: 14.5px; line-height: 1.6;">
+            Nàng chưa lưu sản phẩm nào. Hãy dạo qua các bộ sưu tập mới nhất của <strong>ForHer</strong> và nhấn vào biểu tượng trái tim để lưu lại những thiết kế ưng ý nhé!
+        </p>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-brand-pill px-4 py-2 text-decoration-none shadow-sm">
+            <i class="bi bi-bag-heart me-2"></i> Khám phá bộ sưu tập ngay
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            renderWishlistPage();
+        });
+
+        function clearWishlistConfirm() {
+            if (confirm("Nàng có chắc chắn muốn xóa toàn bộ sản phẩm khỏi danh sách yêu thích?")) {
+                clearWishlist();
+            }
+        }
+    </script>
+}

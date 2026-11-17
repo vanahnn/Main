@@ -49,4 +49,12 @@ public class ProductController : Controller
         };
         return View(vm);
     }
+
+    // Danh sách sản phẩm yêu thích (Wishlist): /Product/Wishlist
+    public async Task<IActionResult> Wishlist()
+    {
+        var categories = await _categories.GetAllAsync(onlyActive: true);
+        ViewBag.Categories = categories.Select(ProductMapper.ToVM).ToList();
+        return View();
+    }
 }

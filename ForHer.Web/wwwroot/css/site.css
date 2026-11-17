@@ -713,6 +713,12 @@ a:hover { color: var(--brand-primary); }
     opacity: 1;
     transform: translateY(0);
 }
+.btn-wishlist.active {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    background: #FFFFFF;
+    color: var(--brand-primary);
+}
 .btn-wishlist:hover {
     background: #FFFFFF;
     color: var(--brand-primary);

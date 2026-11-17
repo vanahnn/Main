@@ -107,6 +107,18 @@
                     <button type="submit" id="addToCart" class="btn btn-brand-pill flex-grow-1 justify-content-center" disabled="@(!p.InStock)">
                         <i class="bi bi-bag-plus me-2"></i> @(p.InStock ? "Thêm vào giỏ hàng" : "Tạm hết hàng")
                     </button>
+                    <button type="button" class="btn btn-outline-dark px-3 btn-wishlist-detail d-inline-flex align-items-center justify-content-center" 
+                            data-id="@p.Id" 
+                            data-name="@p.Name" 
+                            data-image="@p.ImageUrl" 
+                            data-price="@p.Price" 
+                            data-oldprice="@(p.OldPrice ?? 0)" 
+                            data-instock="@(p.InStock ? "true" : "false")"
+                            data-category="@p.Category"
+                            onclick="toggleWishlist(this)"
+                            title="Lưu vào danh sách yêu thích" style="border-radius: 999px; min-width: 54px;">
+                        <i class="bi bi-heart fs-5"></i>
+                    </button>
                 </div>
             </form>
 

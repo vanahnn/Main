@@ -40,7 +40,10 @@
                     </ul>
                 </div>
 
-                <a class="action-icon" href="#" title="Yêu thích"><i class="bi bi-heart"></i></a>
+                <a class="action-icon position-relative" asp-area="" asp-controller="Product" asp-action="Wishlist" title="Sản phẩm yêu thích">
+                    <i class="bi bi-heart"></i>
+                    <span class="cart-badge bg-danger" id="wishlistCount" style="display:none; font-size:11px; width:18px; height:18px; top:-6px; right:-8px;">0</span>
+                </a>
                 
                 <!-- NÚT TÀI KHOẢN (ĐIỀU HƯỚNG TRANG RIÊNG BIỆT KH8.1 / KH8.2 THEO SRS) -->
                 @if (User.Identity?.IsAuthenticated == true)

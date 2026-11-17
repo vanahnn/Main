@@ -49,22 +49,247 @@ function selectColorDot(dot) {
     }
 }
 
-// 4. BẬT/TẮT WISHLIST
-function toggleWishlist(btn) {
-    var icon = btn.querySelector('i');
-    if (icon) {
-        if (icon.classList.contains('bi-heart')) {
-            icon.classList.remove('bi-heart');
-            icon.classList.add('bi-heart-fill');
-            icon.style.color = 'var(--brand-primary)';
-            showToast('Đã lưu sản phẩm vào danh sách yêu thích!');
+// 4. QUẢN LÝ DANH MỤC SẢN PHẨM YÊU THÍCH (WISHLIST)
+function getWishlist() {
+    try {
+        var raw = localStorage.getItem('forher_wishlist');
+        return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        console.error('Không thể đọc dữ liệu wishlist:', e);
+        return [];
+    }
+}
+
+function saveWishlist(items) {
+    try {
+        localStorage.setItem('forher_wishlist', JSON.stringify(items));
+        updateWishlistUI();
+    } catch (e) {
+        console.error('Không thể lưu wishlist:', e);
+    }
+}
+
+function isWishlisted(id) {
+    if (!id) return false;
+    var items = getWishlist();
+    return items.some(function (x) { return String(x.id) === String(id); });
+}
+
+function updateWishlistUI() {
+    var items = getWishlist();
+    var count = items.length;
+
+    // Cập nhật số lượng trên Header
+    var badges = document.querySelectorAll('#wishlistCount, .wishlist-count-badge');
+    badges.forEach(function (badge) {
+        badge.textContent = count;
+        if (count > 0) {
+            badge.style.display = 'flex';
         } else {
-            icon.classList.remove('bi-heart-fill');
-            icon.classList.add('bi-heart');
-            icon.style.color = '';
-            showToast('Đã bỏ lưu khỏi danh sách yêu thích.');
+            badge.style.display = 'none';
+        }
+    });
+
+    // Cập nhật số lượng trên trang Wishlist nếu có
+    var pill = document.getElementById('wishlistBadgePill');
+    if (pill) { pill.textContent = count + ' thiết kế'; }
+    var totalText = document.getElementById('wishlistTotalCount');
+    if (totalText) { totalText.textContent = count; }
+
+    // Đồng bộ trạng thái icon trái tim trên các thẻ sản phẩm đang hiển thị
+    document.querySelectorAll('.btn-wishlist, .btn-wishlist-detail').forEach(function (btn) {
+        var id = btn.getAttribute('data-id');
+        if (!id) return;
+        var icon = btn.querySelector('i');
+        if (isWishlisted(id)) {
+            if (icon) {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill');
+                icon.style.color = 'var(--brand-primary)';
+            }
+            btn.classList.add('active');
+        } else {
+            if (icon) {
+                icon.classList.remove('bi-heart-fill');
+                icon.classList.add('bi-heart');
+                icon.style.color = '';
+            }
+            btn.classList.remove('active');
+        }
+    });
+}
+
+function toggleWishlist(btn) {
+    var id = btn.getAttribute('data-id');
+    var items = getWishlist();
+
+    if (!id) {
+        // Fallback UI nếu không có data-id
+        var icon = btn.querySelector('i');
+        if (icon) {
+            if (icon.classList.contains('bi-heart')) {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill');
+                icon.style.color = 'var(--brand-primary)';
+                showToast('Đã lưu sản phẩm vào danh sách yêu thích!');
+            } else {
+                icon.classList.remove('bi-heart-fill');
+                icon.classList.add('bi-heart');
+                icon.style.color = '';
+                showToast('Đã bỏ lưu khỏi danh sách yêu thích.');
+            }
+        }
+        return;
+    }
+
+    var existingIndex = items.findIndex(function (x) { return String(x.id) === String(id); });
+    if (existingIndex >= 0) {
+        // Đã có -> Xóa bỏ
+        var removedItem = items.splice(existingIndex, 1)[0];
+        saveWishlist(items);
+        showToast('Đã xóa "' + (removedItem.name || 'sản phẩm') + '" khỏi danh sách yêu thích.');
+        if (typeof renderWishlistPage === 'function') {
+            renderWishlistPage();
+        }
+    } else {
+        // Chưa có -> Lưu vào
+        var product = {
+            id: parseInt(id),
+            name: btn.getAttribute('data-name') || 'Thiết kế ForHer',
+            image: btn.getAttribute('data-image') || '/images/cat-1.png',
+            price: parseFloat(btn.getAttribute('data-price')) || 0,
+            oldPrice: parseFloat(btn.getAttribute('data-oldprice')) || 0,
+            category: btn.getAttribute('data-category') || 'Thời trang nữ',
+            inStock: btn.getAttribute('data-instock') !== 'false'
+        };
+        items.push(product);
+        saveWishlist(items);
+        showToast('Đã lưu "' + product.name + '" vào danh sách yêu thích!');
+        if (typeof renderWishlistPage === 'function') {
+            renderWishlistPage();
         }
     }
+}
+
+function removeWishlistItem(id) {
+    var items = getWishlist();
+    var idx = items.findIndex(function (x) { return String(x.id) === String(id); });
+    if (idx >= 0) {
+        var name = items[idx].name;
+        items.splice(idx, 1);
+        saveWishlist(items);
+        showToast('Đã xóa "' + name + '" khỏi danh sách yêu thích.');
+        if (typeof renderWishlistPage === 'function') {
+            renderWishlistPage();
+        }
+    }
+}
+
+function clearWishlist() {
+    saveWishlist([]);
+    showToast('Đã làm trống danh sách yêu thích.');
+    if (typeof renderWishlistPage === 'function') {
+        renderWishlistPage();
+    }
+}
+
+function renderWishlistPage() {
+    var grid = document.getElementById('wishlistGrid');
+    var emptyBox = document.getElementById('wishlistEmpty');
+    var headerActions = document.getElementById('wishlistHeaderActions');
+    if (!grid || !emptyBox) return;
+
+    var items = getWishlist();
+    updateWishlistUI();
+
+    if (items.length === 0) {
+        grid.innerHTML = '';
+        grid.classList.add('d-none');
+        if (headerActions) {
+            headerActions.classList.remove('d-flex');
+            headerActions.classList.add('d-none');
+        }
+        emptyBox.classList.remove('d-none');
+        return;
+    }
+
+    emptyBox.classList.add('d-none');
+    grid.classList.remove('d-none');
+    if (headerActions) {
+        headerActions.classList.remove('d-none');
+        headerActions.classList.add('d-flex');
+    }
+
+    var html = '';
+    items.forEach(function (item) {
+        var priceFormatted = Number(item.price || 0).toLocaleString('vi-VN') + ' ₫';
+        var oldPriceHtml = '';
+        var discountBadge = '';
+        if (item.oldPrice && item.oldPrice > item.price) {
+            var oldFormatted = Number(item.oldPrice).toLocaleString('vi-VN') + ' ₫';
+            oldPriceHtml = '<span class="price-old text-muted text-decoration-line-through ms-2" style="font-size: 13px;">' + oldFormatted + '</span>';
+            var disc = Math.round((1 - item.price / item.oldPrice) * 100);
+            discountBadge = '<span class="badge-tag badge-sale">-' + disc + '%</span>';
+        } else {
+            discountBadge = '<span class="badge-tag badge-new">New</span>';
+        }
+
+        html += '<div class="col-6 col-md-4 col-lg-3">';
+        html += '  <div class="product-card h-100 shadow-sm border-0 d-flex flex-column">';
+        html += '    <div class="product-thumb-wrapper position-relative overflow-hidden">';
+        html +=        discountBadge;
+        html += '      <div class="btn-wishlist active" data-id="' + item.id + '" data-name="' + escapeHtml(item.name) + '" data-image="' + item.image + '" data-price="' + item.price + '" onclick="toggleWishlist(this)" title="Bỏ yêu thích">';
+        html += '        <i class="bi bi-heart-fill" style="color: var(--brand-primary);"></i>';
+        html += '      </div>';
+        html += '      <a href="/Product/Details/' + item.id + '" class="d-block w-100 h-100">';
+        html += '        <img class="product-thumb-primary w-100" src="' + item.image + '" alt="' + escapeHtml(item.name) + '" style="aspect-ratio: 3/4; object-fit: cover;" />';
+        html += '      </a>';
+        
+        if (item.inStock) {
+            html += '      <div class="quick-action-bar">';
+            html += '        <div class="quick-size-header">Chọn size:</div>';
+            html += '        <div class="quick-sizes">';
+            html += '          <span class="size-pill active" onclick="selectSize(this)" data-size="S">S</span>';
+            html += '          <span class="size-pill" onclick="selectSize(this)" data-size="M">M</span>';
+            html += '          <span class="size-pill" onclick="selectSize(this)" data-size="L">L</span>';
+            html += '        </div>';
+            html += '        <button type="button" class="btn-quick-add" onclick="quickAddToCart(' + item.id + ', \'' + escapeHtml(item.name) + '\', this)">+ Thêm vào giỏ</button>';
+            html += '      </div>';
+        }
+        html += '    </div>';
+
+        html += '    <div class="product-info p-3 d-flex flex-column flex-grow-1 justify-content-between">';
+        html += '      <div>';
+        html += '        <div class="product-category text-muted text-uppercase small mb-1" style="font-size: 11.5px; letter-spacing: 0.5px;">' + escapeHtml(item.category || 'ForHer Collection') + '</div>';
+        html += '        <h3 class="product-title mb-2" style="font-size: 14.5px; line-height: 1.4;">';
+        html += '          <a href="/Product/Details/' + item.id + '" class="text-dark text-decoration-none">' + escapeHtml(item.name) + '</a>';
+        html += '        </h3>';
+        html += '      </div>';
+        html += '      <div class="pt-2 border-top mt-2 d-flex align-items-center justify-content-between">';
+        html += '        <div>';
+        html += '          <span class="product-price fw-bold" style="color: var(--brand-primary); font-size: 15px;">' + priceFormatted + '</span>';
+        html +=            oldPriceHtml;
+        html += '        </div>';
+        html += '        <button type="button" class="btn btn-sm btn-link text-danger p-0 text-decoration-none" onclick="removeWishlistItem(' + item.id + ')" title="Xóa khỏi yêu thích">';
+        html += '          <i class="bi bi-trash3 fs-6"></i>';
+        html += '        </button>';
+        html += '      </div>';
+        html += '    </div>';
+        html += '  </div>';
+        html += '</div>';
+    });
+
+    grid.innerHTML = html;
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 }
 
 // 5. TOAST NOTIFICATION
@@ -225,6 +450,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (v < 10) { qty.value = v + 1; }
         });
     }
+
+    // 6) Khởi tạo và đồng bộ trạng thái danh mục Sản phẩm Yêu thích (Wishlist)
+    updateWishlistUI();
 });
 
 // 6. TIỆN ÍCH ĐĂNG NHẬP / ĐĂNG KÝ THÀNH VIÊN TẠI HEADER

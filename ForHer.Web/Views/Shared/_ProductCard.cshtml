@@ -18,7 +18,16 @@
         }
 
         <!-- Nút Wishlist -->
-        <div class="btn-wishlist" onclick="toggleWishlist(this)" title="Yêu thích">
+        <div class="btn-wishlist" 
+             data-id="@Model.Id" 
+             data-name="@Model.Name" 
+             data-image="@Model.ImageUrl" 
+             data-price="@Model.Price" 
+             data-oldprice="@(Model.OldPrice ?? 0)" 
+             data-instock="@(Model.InStock ? "true" : "false")"
+             data-category="@Model.Category"
+             onclick="toggleWishlist(this)" 
+             title="Yêu thích">
             <i class="bi bi-heart"></i>
         </div>
 
