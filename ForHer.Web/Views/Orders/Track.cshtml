@@ -1,6 +1,7 @@
 @model List<ForHer.Web.Models.Order>
 @{
-    ViewData["Title"] = "Tra cứu đơn hàng";
+    bool isAuth = User.Identity?.IsAuthenticated == true;
+    ViewData["Title"] = isAuth ? "Lịch sử đơn hàng của tôi" : "Tra cứu đơn hàng";
     string? searchCode = ViewBag.SearchCode as string;
     string? searchPhone = ViewBag.SearchPhone as string;
 }
@@ -10,21 +11,26 @@
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
-                <li class="breadcrumb-item active">Tra cứu đơn hàng</li>
+                <li class="breadcrumb-item active">@(isAuth ? "Lịch sử đơn hàng" : "Tra cứu đơn hàng")</li>
             </ol>
         </nav>
-        <h1 class="page-banner-title">Tra Cứu & Lịch Sử Đơn Hàng</h1>
-        <p class="page-banner-desc">Nhập mã đơn hàng hoặc số điện thoại đặt hàng để theo dõi tiến trình giao nhận trực tuyến.</p>
+        <h1 class="page-banner-title">@(isAuth ? "Lịch Sử Đơn Hàng Của Bạn" : "Tra Cứu Tiến Trình Đơn Hàng")</h1>
+        <p class="page-banner-desc">
+            @(isAuth 
+                ? $"Xin chào {User.Identity?.Name}, đây là toàn bộ danh sách đơn hàng bạn đã đặt tại For Her." 
+                : "Quý khách có thể nhập Mã đơn hàng hoặc Số điện thoại đặt hàng để theo dõi tiến trình giao nhận hàng trực tuyến.")
+        </p>
     </div>
 </section>
 
 <div class="container my-4 my-md-5" style="max-width: 960px;">
+    <!-- Khung tìm kiếm / tra cứu -->
     <div class="card border-0 shadow-sm rounded-3 mb-4">
         <div class="card-body p-4">
             <form method="get" asp-controller="Orders" asp-action="Track" class="row g-3 align-items-end">
                 <div class="col-md-5">
                     <label class="form-label fw-semibold small">Mã đơn hàng</label>
-                    <input type="text" name="code" value="@searchCode" class="form-control" placeholder="VD: FH-261114-1001" />
+                    <input type="text" name="code" value="@searchCode" class="form-control" placeholder="VD: FH-261114-1024" />
                 </div>
                 <div class="col-md-5">
                     <label class="form-label fw-semibold small">Số điện thoại nhận hàng</label>
@@ -47,6 +53,35 @@
                 <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
                 <h5 class="fw-semibold">Không tìm thấy đơn hàng phù hợp</h5>
                 <p class="text-muted small mb-0">Vui lòng kiểm tra lại Mã đơn hàng hoặc Số điện thoại đặt hàng.</p>
+            </div>
+        }
+        else if (isAuth)
+        {
+            <div class="text-center py-5 bg-white rounded-3 shadow-sm px-3">
+                <i class="bi bi-bag-x fs-1 text-muted d-block mb-2"></i>
+                <h5 class="fw-semibold">Bạn chưa có đơn hàng nào tại For Her</h5>
+                <p class="text-muted small mb-3">Hãy khám phá ngay các bộ sưu tập mới nhất để chọn cho mình những thiết kế thanh lịch ưng ý nhất.</p>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-brand px-4 py-2 fw-semibold">
+                    Khám phá bộ sưu tập ngay
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm rounded-3 p-4 bg-white text-center">
+                <div class="row align-items-center justify-content-center py-3">
+                    <div class="col-md-8">
+                        <i class="bi bi-shield-check text-brand fs-1 mb-2 d-inline-block"></i>
+                        <h5 class="fw-semibold mb-2">Chính sách Bảo mật & Tra cứu Đơn hàng</h5>
+                        <p class="text-muted small mb-3">
+                            Khách hàng vãng lai (không đăng nhập) vui lòng nhập <strong>Mã đơn hàng</strong> (gửi kèm khi đặt hàng) hoặc <strong>Số điện thoại</strong> nhận hàng ở khung phía trên để xem chi tiết đơn và lộ trình vận đơn.
+                        </p>
+                        <div class="p-3 rounded-2 bg-light border d-inline-block text-start small">
+                            <i class="bi bi-info-circle text-primary me-2"></i>
+                            <strong>Mẹo hữu ích:</strong> Quý khách có thể <a asp-controller="Account" asp-action="Login" class="text-brand fw-semibold">Đăng nhập tài khoản</a> hoặc <a asp-controller="Account" asp-action="Register" class="text-brand fw-semibold">Đăng ký thành viên</a> để hệ thống tự động lưu trữ và hiển thị toàn bộ lịch sử đơn hàng mà không cần tra cứu thủ công từng lần!
+                        </div>
+                    </div>
+                </div>
             </div>
         }
     }

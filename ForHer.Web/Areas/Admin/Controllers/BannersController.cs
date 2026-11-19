@@ -8,9 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ForHer.Web.Areas.Admin.Controllers;
 
-// Quản trị Banner quảng cáo / Khuyến mãi trang chủ
+// Quản trị Banner quảng cáo / Khuyến mãi trang chủ (Chỉ Quản lý theo SRS Table 7 - QT4.1)
 [Area("Admin")]
-[Authorize(Roles = "Admin,Staff")]
+[Authorize(Roles = "Admin")]
 public class BannersController : Controller
 {
     private readonly ApplicationDbContext _db;

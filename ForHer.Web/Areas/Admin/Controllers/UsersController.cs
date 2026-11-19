@@ -44,6 +44,11 @@ public class UsersController : Controller
             var roles = await _userManager.GetRolesAsync(u);
             var primaryRole = roles.FirstOrDefault() ?? "Staff";
 
+            // Chuẩn hóa theo SRS QT6.1 & UC10: Quản lý chỉ quản lý tài khoản NỘI BỘ (Admin và Staff)
+            // Tài khoản khách hàng thành viên (Customer) thuộc Storefront, lưu trong bảng Customers
+            if (roles.Contains("Customer") && !roles.Contains("Admin") && !roles.Contains("Staff"))
+                continue;
+
             if (!string.IsNullOrWhiteSpace(role) && !string.Equals(primaryRole, role, StringComparison.OrdinalIgnoreCase))
                 continue;
 
@@ -61,7 +66,8 @@ public class UsersController : Controller
 
         ViewBag.SearchTerm = q;
         ViewBag.RoleFilter = role;
-        ViewBag.AllRoles = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+        // Chỉ cho phép lọc theo 2 vai trò nội bộ: Staff và Admin
+        ViewBag.AllRoles = new List<string> { "Staff", "Admin" };
 
         return View(list);
     }
@@ -69,7 +75,7 @@ public class UsersController : Controller
     // GET: /Admin/Users/Create
     public async Task<IActionResult> Create()
     {
-        ViewBag.Roles = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+        ViewBag.Roles = new List<string> { "Staff", "Admin" };
         return View(new CreateUserVM());
     }
 
@@ -80,7 +86,7 @@ public class UsersController : Controller
     {
         if (!ModelState.IsValid)
         {
-            ViewBag.Roles = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+            ViewBag.Roles = new List<string> { "Staff", "Admin" };
             return View(vm);
         }
 
@@ -88,7 +94,7 @@ public class UsersController : Controller
         if (existing is not null)
         {
             ModelState.AddModelError("UserName", "Tên đăng nhập này đã được sử dụng.");
-            ViewBag.Roles = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+            ViewBag.Roles = new List<string> { "Staff", "Admin" };
             return View(vm);
         }
 
@@ -108,16 +114,18 @@ public class UsersController : Controller
             foreach (var err in result.Errors)
                 ModelState.AddModelError(string.Empty, err.Description);
 
-            ViewBag.Roles = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+            ViewBag.Roles = new List<string> { "Staff", "Admin" };
             return View(vm);
         }
 
-        if (!string.IsNullOrWhiteSpace(vm.Role) && await _roleManager.RoleExistsAsync(vm.Role))
+        // Chỉ cho phép gán vai trò nội bộ hợp lệ: Staff hoặc Admin
+        var assignedRole = (vm.Role == "Admin") ? "Admin" : "Staff";
+        if (await _roleManager.RoleExistsAsync(assignedRole))
         {
-            await _userManager.AddToRoleAsync(user, vm.Role);
+            await _userManager.AddToRoleAsync(user, assignedRole);
         }
 
-        TempData["Success"] = $"Tạo tài khoản {user.UserName} thành công!";
+        TempData["Success"] = $"Tạo tài khoản nhân sự {user.UserName} ({assignedRole}) thành công!";
         return RedirectToAction(nameof(Index));
     }
 
@@ -138,11 +146,11 @@ public class UsersController : Controller
             UserName = user.UserName ?? string.Empty,
             FullName = user.FullName ?? string.Empty,
             Email = user.Email ?? string.Empty,
-            Role = roles.FirstOrDefault() ?? "Staff",
+            Role = roles.FirstOrDefault(r => r == "Admin" || r == "Staff") ?? "Staff",
             IsActive = user.IsActive
         };
 
-        ViewBag.Roles = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+        ViewBag.Roles = new List<string> { "Staff", "Admin" };
         return View(vm);
     }
 
@@ -153,7 +161,7 @@ public class UsersController : Controller
     {
         if (!ModelState.IsValid)
         {
-            ViewBag.Roles = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+            ViewBag.Roles = new List<string> { "Staff", "Admin" };
             return View(vm);
         }
 
@@ -184,7 +192,7 @@ public class UsersController : Controller
             foreach (var err in updateResult.Errors)
                 ModelState.AddModelError(string.Empty, err.Description);
 
-            ViewBag.Roles = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+            ViewBag.Roles = new List<string> { "Staff", "Admin" };
             return View(vm);
         }
 
@@ -198,20 +206,21 @@ public class UsersController : Controller
                 foreach (var err in resetResult.Errors)
                     ModelState.AddModelError(string.Empty, err.Description);
 
-                ViewBag.Roles = await _roleManager.Roles.Select(r => r.Name).ToListAsync();
+                ViewBag.Roles = new List<string> { "Staff", "Admin" };
                 return View(vm);
             }
         }
 
-        // Cập nhật vai trò (Role)
+        // Cập nhật vai trò nội bộ (Role): Staff hoặc Admin
+        var assignedRole = (vm.Role == "Admin") ? "Admin" : "Staff";
         var currentRoles = await _userManager.GetRolesAsync(user);
         await _userManager.RemoveFromRolesAsync(user, currentRoles);
-        if (!string.IsNullOrWhiteSpace(vm.Role) && await _roleManager.RoleExistsAsync(vm.Role))
+        if (await _roleManager.RoleExistsAsync(assignedRole))
         {
-            await _userManager.AddToRoleAsync(user, vm.Role);
+            await _userManager.AddToRoleAsync(user, assignedRole);
         }
 
-        TempData["Success"] = $"Cập nhật tài khoản {user.UserName} thành công!";
+        TempData["Success"] = $"Cập nhật tài khoản nhân sự {user.UserName} ({assignedRole}) thành công!";
         return RedirectToAction(nameof(Index));
     }
 

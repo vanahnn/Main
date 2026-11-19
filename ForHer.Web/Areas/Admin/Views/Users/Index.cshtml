@@ -1,6 +1,6 @@
 @model IEnumerable<ForHer.Web.Areas.Admin.Models.UserListItemVM>
 @{
-    ViewData["Title"] = "Quản lý Tài khoản & Phân quyền";
+    ViewData["Title"] = "Quản lý Tài khoản Nội bộ & Phân quyền";
     var roles = ViewBag.AllRoles as List<string> ?? new List<string>();
     var currentRole = ViewBag.RoleFilter as string;
     var searchTerm = ViewBag.SearchTerm as string;
@@ -8,8 +8,8 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h4 class="mb-1 fw-bold">Danh sách Tài khoản Quản trị</h4>
-        <p class="text-muted small mb-0">Quản lý nhân sự, cấp quyền và phân bổ vai trò truy cập hệ thống For Her</p>
+        <h4 class="mb-1 fw-bold">Danh sách Tài khoản Nhân sự Nội bộ</h4>
+        <p class="text-muted small mb-0">Quản lý nhân viên chi nhánh (Q.3, Q.6) và phân bổ quyền truy cập hệ thống theo đặc tả SRS (QT6.1, QT6.2)</p>
     </div>
     <a asp-action="Create" class="btn btn-primary d-flex align-items-center gap-2">
         <i class="bi bi-person-plus-fill"></i>

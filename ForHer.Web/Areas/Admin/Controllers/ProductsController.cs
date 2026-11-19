@@ -47,8 +47,9 @@ public class ProductsController : Controller
         return Json(unique ? true : $"Mã SKU \"{sku}\" đã tồn tại.");
     }
 
-    // GET: /Admin/Products/Create
+    // GET: /Admin/Products/Create (Chỉ Quản lý theo SRS Table 7 - QT1.2)
     [HttpGet]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create()
     {
         var vm = new ProductFormVM();
@@ -59,6 +60,7 @@ public class ProductsController : Controller
 
     // POST: /Admin/Products/Create
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProductFormVM vm)
     {
@@ -83,8 +85,9 @@ public class ProductsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET: /Admin/Products/Edit/5
+    // GET: /Admin/Products/Edit/5 (Chỉ Quản lý theo SRS Table 7 - QT1.3)
     [HttpGet]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int id)
     {
         var product = await _products.GetDetailsAsync(id);
@@ -97,6 +100,7 @@ public class ProductsController : Controller
 
     // POST: /Admin/Products/Edit/5
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(ProductFormVM vm)
     {
@@ -123,8 +127,9 @@ public class ProductsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET: /Admin/Products/Delete/5
+    // GET: /Admin/Products/Delete/5 (Chỉ Quản lý theo SRS Table 7 - QT1.5)
     [HttpGet]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var product = await _products.GetDetailsAsync(id);
@@ -134,6 +139,7 @@ public class ProductsController : Controller
 
     // POST: /Admin/Products/Delete/5
     [HttpPost, ActionName("Delete")]
+    [Authorize(Roles = "Admin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {

@@ -7,9 +7,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ForHer.Web.Areas.Admin.Controllers;
 
-// Quản trị Chính sách cửa hàng (Đổi trả, Vận chuyển, Bảo mật, Hướng dẫn chọn size)
+// Quản trị Chính sách cửa hàng (Chỉ Quản lý theo SRS Table 7 - QT4.2)
 [Area("Admin")]
-[Authorize(Roles = "Admin,Staff")]
+[Authorize(Roles = "Admin")]
 public class PoliciesController : Controller
 {
     private readonly ApplicationDbContext _db;

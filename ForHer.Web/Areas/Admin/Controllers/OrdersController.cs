@@ -110,6 +110,13 @@ public class OrdersController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateStatus(int id, string newStatus, string? processNote)
     {
+        // Theo SRS Table 7 & BR-17: Chỉ Quản lý (Manager/Admin) mới có quyền Hủy đơn hàng và kích hoạt hoàn kho
+        if (newStatus == "Đã hủy" && !User.IsInRole("Admin"))
+        {
+            TempData["Error"] = "Thao tác bị từ chối: Theo quy định SRS (QT3.5 & BR-17), chỉ Quản lý (Manager) mới có quyền Hủy đơn hàng và hoàn tồn kho.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         var (success, error) = await _orders.UpdateStatusAsync(id, newStatus, processNote);
 
         if (success)
@@ -135,11 +142,18 @@ public class OrdersController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // POST: /Admin/Orders/QuickCancel/5 (Hủy nhanh từ bảng danh sách)
+    // POST: /Admin/Orders/QuickCancel/5 (Hủy nhanh từ bảng danh sách - Độc quyền Quản lý)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> QuickCancel(int id, string? reason)
     {
+        // Theo SRS Table 7 & BR-17: Nhân viên xử lý đơn không có quyền Hủy đơn hàng
+        if (!User.IsInRole("Admin"))
+        {
+            TempData["Error"] = "Thao tác bị từ chối: Chỉ Quản lý (Manager) mới có quyền Hủy đơn hàng theo quy định BR-17.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var note = string.IsNullOrWhiteSpace(reason) ? "Hủy đơn nhanh từ danh sách." : $"Hủy đơn: {reason.Trim()}";
         var (success, error) = await _orders.UpdateStatusAsync(id, "Đã hủy", note);
 

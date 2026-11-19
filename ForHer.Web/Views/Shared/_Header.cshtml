@@ -7,6 +7,10 @@
     <span>ĐỔI HÀNG DỄ DÀNG TRONG 7 NGÀY</span>
     <span class="divider">•</span>
     <span>HOTLINE CSKH: 1900 6868</span>
+    <span class="divider">•</span>
+    <a asp-controller="Orders" asp-action="Track" class="text-white text-decoration-none fw-semibold">
+        <i class="bi bi-truck me-1"></i>TRA CỨU ĐƠN HÀNG
+    </a>
 </div>
 
 <!-- 2. MASTER HEADER (BỐ CỤC 2 HÀNG CĂN ĐỀU CHUẨN XÁC) -->
@@ -39,6 +43,11 @@
                         <li><a class="dropdown-item showroom-item py-2" href="#" data-name="Showroom Quận 6"><i class="bi bi-shop me-2 text-brand"></i>Showroom Quận 6 (45 Hậu Giang)</a></li>
                     </ul>
                 </div>
+
+                <!-- Tra cứu đơn hàng -->
+                <a class="action-icon" asp-controller="Orders" asp-action="Track" title="Tra cứu & Lịch sử đơn hàng">
+                    <i class="bi bi-truck"></i>
+                </a>
 
                 <a class="action-icon position-relative" asp-area="" asp-controller="Product" asp-action="Wishlist" title="Sản phẩm yêu thích">
                     <i class="bi bi-heart"></i>
@@ -75,7 +84,10 @@
                             }
                             else
                             {
-                                <a asp-area="" asp-controller="Cart" asp-action="Index" class="btn btn-brand w-100 py-2 fw-semibold mb-3 d-flex align-items-center justify-content-center gap-2" style="font-size: 13.5px;">
+                                <a asp-area="" asp-controller="Orders" asp-action="Track" class="btn btn-brand w-100 py-2 fw-semibold mb-2 d-flex align-items-center justify-content-center gap-2" style="font-size: 13.5px;">
+                                    <i class="bi bi-receipt-cutoff"></i> Lịch sử đơn hàng của tôi
+                                </a>
+                                <a asp-area="" asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary w-100 py-2 fw-semibold mb-3 d-flex align-items-center justify-content-center gap-2" style="font-size: 13.5px;">
                                     <i class="bi bi-bag-check"></i> Giỏ hàng của tôi
                                 </a>
                             }

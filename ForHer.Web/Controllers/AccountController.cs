@@ -324,10 +324,16 @@ public class AccountController : Controller
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             return Redirect(returnUrl);
 
-        // Nếu là Admin hoặc Nhân viên (Staff) -> Vào khu Quản trị OMS
-        if (await _userManager.IsInRoleAsync(user, "Admin") || await _userManager.IsInRoleAsync(user, "Staff"))
+        // Nếu là Quản lý (Admin) -> Vào trang Tổng quan Dashboard OMS
+        if (await _userManager.IsInRoleAsync(user, "Admin"))
         {
             return RedirectToAction("Index", "Home", new { area = "Admin" });
+        }
+
+        // Nếu là Nhân viên xử lý đơn (Staff) -> Vào trực tiếp Quản lý Đơn hàng (/Admin/Orders)
+        if (await _userManager.IsInRoleAsync(user, "Staff"))
+        {
+            return RedirectToAction("Index", "Orders", new { area = "Admin" });
         }
 
         // Nếu là Khách hàng -> Về trang chủ mua sắm

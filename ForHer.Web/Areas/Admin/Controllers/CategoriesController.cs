@@ -6,9 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ForHer.Web.Areas.Admin.Controllers;
 
-// Quản trị Danh mục: xem danh sách, thêm, sửa, xóa
+// Quản trị Danh mục: xem danh sách, thêm, sửa, xóa (Chỉ Quản lý theo SRS Table 7 - QT1.1)
 [Area("Admin")]
-[Authorize(Roles = "Admin,Staff")]
+[Authorize(Roles = "Admin")]
 public class CategoriesController : Controller
 {
     private readonly ICategoryService _categories;

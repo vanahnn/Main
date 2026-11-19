@@ -104,6 +104,7 @@ public class ProductController : Controller
             list = price switch
             {
                 "under400" => list.Where(p => p.Price < 400000).ToList(),
+                "under500" => list.Where(p => p.Price < 500000).ToList(),
                 "400to700" => list.Where(p => p.Price >= 400000 && p.Price <= 700000).ToList(),
                 "over700" => list.Where(p => p.Price > 700000).ToList(),
                 _ => list
@@ -115,7 +116,6 @@ public class ProductController : Controller
         {
             var sz = size.Trim();
             list = list.Where(p =>
-                p.Variants.Count == 0 ||
                 p.Variants.Any(v => string.Equals(v.Size, sz, StringComparison.OrdinalIgnoreCase))
             ).ToList();
         }

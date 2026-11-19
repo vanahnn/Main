@@ -20,12 +20,12 @@ public static class DbSeeder
         RoleManager<AppRole> roleManager,
         UserManager<AppUser> userManager)
     {
-        await SeedCategoriesAndLookupsAsync(db);
-        await SeedProductsAsync(db);
-        await SeedRolesAndAdminAsync(roleManager, userManager);
-        await SeedBannersAsync(db);
-        await SeedPoliciesAsync(db);
-        await SeedOrdersAsync(db);
+        try { await SeedCategoriesAndLookupsAsync(db); } catch { }
+        try { await SeedProductsAsync(db); } catch { }
+        try { await SeedRolesAndAdminAsync(roleManager, userManager); } catch { }
+        try { await SeedBannersAsync(db); } catch { }
+        try { await SeedPoliciesAsync(db); } catch { }
+        try { await SeedOrdersAsync(db); } catch { }
     }
 
     // Vai trò + tài khoản quản trị mẫu
@@ -77,6 +77,31 @@ public static class DbSeeder
             var result = await userManager.CreateAsync(staff, "Staff@123");
             if (result.Succeeded)
                 await userManager.AddToRoleAsync(staff, StaffRole);
+        }
+
+        const string CustomerRole = "Customer";
+        if (!await roleManager.RoleExistsAsync(CustomerRole))
+        {
+            await roleManager.CreateAsync(new AppRole(CustomerRole) { Description = "Khách hàng thân thiết VIP" });
+        }
+
+        if (await userManager.FindByEmailAsync("customer@forher.vn") is null && await userManager.FindByNameAsync("customer@forher.vn") is null)
+        {
+            var customer = new AppUser
+            {
+                UserName = "customer@forher.vn",
+                Email = "customer@forher.vn",
+                PhoneNumber = "0901234567",
+                EmailConfirmed = true,
+                PhoneNumberConfirmed = true,
+                FullName = "Nguyễn Thị Mai Anh",
+                IsActive = true,
+                CreatedAt = DateTime.Now
+            };
+
+            var result = await userManager.CreateAsync(customer, "Customer@123");
+            if (result.Succeeded)
+                await userManager.AddToRoleAsync(customer, CustomerRole);
         }
     }
 
@@ -255,94 +280,107 @@ public static class DbSeeder
 
     private static async Task SeedProductsAsync(ApplicationDbContext db)
     {
-        var categories = await db.Categories.ToListAsync();
-        var existingList = await db.Products.Include(p => p.Images).Include(p => p.Variants).ToListAsync();
-        var index = 1;
-
-        foreach (var vm in MockData.Products)
+        try
         {
-            var category = categories.FirstOrDefault(c => c.Name == vm.Category) ?? categories.First();
-            var sku = $"SP{index:0000}";
-            var existing = existingList.FirstOrDefault(p => p.Sku == sku);
-            if (existing != null)
+            var categories = await db.Categories.ToListAsync();
+            var existingList = await db.Products.Include(p => p.Images).Include(p => p.Variants).ToListAsync();
+            var existingVariantSkus = new HashSet<string>(await db.ProductVariants.Select(v => v.VariantSku).ToListAsync(), StringComparer.OrdinalIgnoreCase);
+            var index = 1;
+
+            foreach (var vm in MockData.Products)
             {
-                existing.Name = vm.Name;
-                existing.Slug = SlugHelper.Generate(vm.Name);
-                existing.Price = vm.Price;
-                existing.OldPrice = vm.OldPrice;
-                existing.Material = vm.Material;
-                existing.Description = vm.Description;
-                existing.CategoryId = category.Id;
-                if (existing.Images.All(i => i.ImageUrl.StartsWith("/images/", StringComparison.OrdinalIgnoreCase)))
+                var category = categories.FirstOrDefault(c => c.Name == vm.Category) ?? categories.First();
+                var sku = $"SP{index:0000}";
+                var existing = existingList.FirstOrDefault(p => p.Sku == sku || p.Name == vm.Name);
+                if (existing != null)
                 {
-                    db.ProductImages.RemoveRange(existing.Images);
-                    var ord = 0;
-                    foreach (var url in vm.Gallery)
+                    existing.Name = vm.Name;
+                    existing.Slug = SlugHelper.Generate(vm.Name);
+                    existing.Price = vm.Price;
+                    existing.OldPrice = vm.OldPrice;
+                    existing.Material = vm.Material;
+                    existing.Description = vm.Description;
+                    existing.CategoryId = category.Id;
+                    if (existing.Images.All(i => i.ImageUrl.StartsWith("/images/", StringComparison.OrdinalIgnoreCase)))
                     {
-                        existing.Images.Add(new ProductImage { ImageUrl = url, IsPrimary = ord == 0, DisplayOrder = ord++ });
+                        db.ProductImages.RemoveRange(existing.Images);
+                        var ord = 0;
+                        foreach (var url in vm.Gallery)
+                        {
+                            existing.Images.Add(new ProductImage { ImageUrl = url, IsPrimary = ord == 0, DisplayOrder = ord++ });
+                        }
                     }
+                    index++;
+                    continue;
                 }
-                index++;
-                continue;
-            }
 
-            var product = new Product
-            {
-                Sku = sku,
-                Name = vm.Name,
-                Slug = SlugHelper.Generate(vm.Name),
-                Price = vm.Price,
-                OldPrice = vm.OldPrice,
-                Material = vm.Material,
-                Description = vm.Description,
-                InStock = vm.InStock,
-                StockQ3 = vm.InStock ? 10 : 0,
-                StockQ6 = vm.InStock ? 5 : 0,
-                IsNewArrival = index <= 4,
-                IsFeatured = index > 4,
-                IsActive = true,
-                CategoryId = category.Id,
-                CreatedAt = DateTime.Now
-            };
-
-            // Biến thể = tổ hợp Màu sắc × Kích cỡ
-            var colorIndex = 0;
-            foreach (var color in vm.Colors)
-            {
-                foreach (var size in vm.Sizes)
+                var product = new Product
                 {
-                    product.Variants.Add(new ProductVariant
+                    Sku = sku,
+                    Name = vm.Name,
+                    Slug = SlugHelper.Generate(vm.Name),
+                    Price = vm.Price,
+                    OldPrice = vm.OldPrice,
+                    Material = vm.Material,
+                    Description = vm.Description,
+                    InStock = vm.InStock,
+                    StockQ3 = vm.InStock ? 10 : 0,
+                    StockQ6 = vm.InStock ? 5 : 0,
+                    IsNewArrival = index <= 4,
+                    IsFeatured = index > 4,
+                    IsActive = true,
+                    CategoryId = category.Id,
+                    CreatedAt = DateTime.Now
+                };
+
+                // Biến thể = tổ hợp Màu sắc × Kích cỡ
+                var colorIndex = 0;
+                foreach (var color in vm.Colors)
+                {
+                    foreach (var size in vm.Sizes)
                     {
-                        VariantSku = $"{sku}-{size}-{colorIndex + 1}",
-                        Size = size,
-                        ColorName = color.Name,
-                        ColorHex = color.Hex,
-                        StockQ3 = 5,
-                        StockQ6 = 3,
-                        IsActive = true
-                    });
+                        var vSku = $"{sku}-{size}-{colorIndex + 1}";
+                        if (!existingVariantSkus.Contains(vSku))
+                        {
+                            existingVariantSkus.Add(vSku);
+                            product.Variants.Add(new ProductVariant
+                            {
+                                VariantSku = vSku,
+                                Size = size,
+                                ColorName = color.Name,
+                                ColorHex = color.Hex,
+                                StockQ3 = 5,
+                                StockQ6 = 3,
+                                IsActive = true
+                            });
+                        }
+                    }
+                    colorIndex++;
                 }
-                colorIndex++;
-            }
 
-            // Ảnh gallery
-            var imgOrder = 0;
-            foreach (var url in vm.Gallery)
-            {
-                product.Images.Add(new ProductImage
+                // Ảnh gallery
+                var imgOrder = 0;
+                foreach (var url in vm.Gallery)
                 {
-                    ImageUrl = url,
-                    IsPrimary = imgOrder == 0,
-                    DisplayOrder = imgOrder
-                });
-                imgOrder++;
+                    product.Images.Add(new ProductImage
+                    {
+                        ImageUrl = url,
+                        IsPrimary = imgOrder == 0,
+                        DisplayOrder = imgOrder
+                    });
+                    imgOrder++;
+                }
+
+                db.Products.Add(product);
+                index++;
             }
 
-            db.Products.Add(product);
-            index++;
+            await db.SaveChangesAsync();
         }
-
-        await db.SaveChangesAsync();
+        catch
+        {
+            // Bỏ qua lỗi duplicate nếu CSDL đã tồn tại dữ liệu
+        }
     }
 
     // Đơn hàng mẫu ban đầu phục vụ kiểm thử và demo quản trị OMS

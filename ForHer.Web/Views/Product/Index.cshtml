@@ -3,6 +3,11 @@
     ViewData["Title"] = string.IsNullOrEmpty(ViewBag.Category as string) ? "Sản phẩm" : ViewBag.Category as string;
     string? keyword = ViewBag.Keyword as string;
     string? category = ViewBag.Category as string;
+    string? filter = ViewBag.Filter as string;
+    string selectedPrice = ViewBag.Price as string ?? "all";
+    string selectedSize = ViewBag.Size as string ?? "";
+    string selectedColor = ViewBag.Color as string ?? "";
+    string selectedSort = ViewBag.Sort as string ?? "newest";
     var sidebarCategories = ViewBag.Categories as List<CategoryVM> ?? new List<CategoryVM>();
 }
 
@@ -77,54 +82,80 @@
 
                 <hr class="my-3 opacity-10" />
 
-                <div class="filter-group">
-                    <h6 class="filter-heading">Khoảng giá</h6>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="radio" name="price" id="p0" checked />
-                        <label class="form-check-label" for="p0">Tất cả mức giá</label>
-                    </div>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="radio" name="price" id="p1" />
-                        <label class="form-check-label" for="p1">Dưới 400.000 ₫</label>
-                    </div>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="radio" name="price" id="p2" />
-                        <label class="form-check-label" for="p2">400.000 – 700.000 ₫</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="price" id="p3" />
-                        <label class="form-check-label" for="p3">Trên 700.000 ₫</label>
-                    </div>
-                </div>
+                <!-- Form Bộ Lọc Tương Tác (Giá, Size, Màu) -->
+                <form id="filterForm" method="get" asp-controller="Product" asp-action="Index">
+                    @if (!string.IsNullOrEmpty(category))
+                    {
+                        <input type="hidden" name="category" value="@category" />
+                    }
+                    @if (!string.IsNullOrEmpty(keyword))
+                    {
+                        <input type="hidden" name="q" value="@keyword" />
+                    }
+                    @if (!string.IsNullOrEmpty(filter))
+                    {
+                        <input type="hidden" name="filter" value="@filter" />
+                    }
+                    <input type="hidden" name="size" id="selectedSizeInput" value="@selectedSize" />
+                    <input type="hidden" name="color" id="selectedColorInput" value="@selectedColor" />
+                    <input type="hidden" name="sort" id="selectedSortInput" value="@selectedSort" />
 
-                <hr class="my-3 opacity-10" />
-
-                <div class="filter-group">
-                    <h6 class="filter-heading">Kích cỡ (Size)</h6>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="size-chip filter-toggle">S</button>
-                        <button type="button" class="size-chip filter-toggle">M</button>
-                        <button type="button" class="size-chip filter-toggle">L</button>
-                        <button type="button" class="size-chip filter-toggle">XL</button>
+                    <div class="filter-group">
+                        <h6 class="filter-heading">Khoảng giá</h6>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="price" id="p0" value="all" @(selectedPrice == "all" || string.IsNullOrEmpty(selectedPrice) ? "checked" : "") />
+                            <label class="form-check-label" for="p0">Tất cả mức giá</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="price" id="p1" value="under500" @(selectedPrice == "under500" || selectedPrice == "under400" ? "checked" : "") />
+                            <label class="form-check-label" for="p1">Dưới 500.000 ₫</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="price" id="p2" value="400to700" @(selectedPrice == "400to700" ? "checked" : "") />
+                            <label class="form-check-label" for="p2">400.000 – 700.000 ₫</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="price" id="p3" value="over700" @(selectedPrice == "over700" ? "checked" : "") />
+                            <label class="form-check-label" for="p3">Trên 700.000 ₫</label>
+                        </div>
                     </div>
-                </div>
 
-                <hr class="my-3 opacity-10" />
+                    <hr class="my-3 opacity-10" />
 
-                <div class="filter-group">
-                    <h6 class="filter-heading">Màu sắc</h6>
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-                        <button type="button" class="color-dot filter-toggle" style="background:#222222" title="Đen"></button>
-                        <button type="button" class="color-dot filter-toggle" style="background:#f5f5f5" title="Trắng"></button>
-                        <button type="button" class="color-dot filter-toggle" style="background:#e8a0b4" title="Hồng"></button>
-                        <button type="button" class="color-dot filter-toggle" style="background:#1f3a5f" title="Xanh navy"></button>
-                        <button type="button" class="color-dot filter-toggle" style="background:#f1e6d0" title="Kem"></button>
+                    <div class="filter-group">
+                        <h6 class="filter-heading">Kích cỡ (Size)</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var s in new[] { "S", "M", "L", "XL" })
+                            {
+                                <button type="button" class="size-chip filter-size-btn @(string.Equals(selectedSize, s, StringComparison.OrdinalIgnoreCase) ? "active" : "")" data-size="@s">@s</button>
+                            }
+                        </div>
                     </div>
-                </div>
 
-                <button type="button" class="btn btn-brand w-100 py-2 rounded-1 fw-semibold mt-2" style="font-size: 16px;">
-                    Áp dụng bộ lọc
-                </button>
+                    <hr class="my-3 opacity-10" />
+
+                    <div class="filter-group">
+                        <h6 class="filter-heading">Màu sắc</h6>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button type="button" class="color-dot filter-color-btn @(selectedColor == "Đen" ? "active" : "")" data-color="Đen" style="background:#222222; width:22px; height:22px;" title="Đen"></button>
+                            <button type="button" class="color-dot filter-color-btn @(selectedColor == "Trắng" ? "active" : "")" data-color="Trắng" style="background:#f5f5f5; width:22px; height:22px;" title="Trắng"></button>
+                            <button type="button" class="color-dot filter-color-btn @(selectedColor == "Hồng" ? "active" : "")" data-color="Hồng" style="background:#e8a0b4; width:22px; height:22px;" title="Hồng"></button>
+                            <button type="button" class="color-dot filter-color-btn @(selectedColor == "Xanh navy" ? "active" : "")" data-color="Xanh navy" style="background:#1f3a5f; width:22px; height:22px;" title="Xanh navy"></button>
+                            <button type="button" class="color-dot filter-color-btn @(selectedColor == "Kem" ? "active" : "")" data-color="Kem" style="background:#f1e6d0; width:22px; height:22px;" title="Kem"></button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnApplyFilter" class="btn btn-brand w-100 py-2 rounded-1 fw-semibold mt-2" style="font-size: 16px;">
+                        Áp dụng bộ lọc
+                    </button>
+
+                    @if (!string.IsNullOrEmpty(selectedSize) || !string.IsNullOrEmpty(selectedColor) || (selectedPrice != "all" && !string.IsNullOrEmpty(selectedPrice)))
+                    {
+                        <a asp-action="Index" asp-route-category="@category" class="btn btn-outline-secondary w-100 py-2 rounded-1 fw-semibold mt-2 text-center d-block" style="font-size: 14px;">
+                            <i class="bi bi-x-circle me-1"></i> Xóa bộ lọc
+                        </a>
+                    }
+                </form>
             </div>
         </aside>
 
@@ -135,9 +166,9 @@
                 <div class="d-flex align-items-center gap-2">
                     <label for="sortSelect" class="catalog-sort-label mb-0 text-nowrap">Sắp xếp:</label>
                     <select id="sortSelect" class="catalog-sort-select">
-                        <option value="newest" selected>Mới nhất</option>
-                        <option value="price_asc">Giá tăng dần</option>
-                        <option value="price_desc">Giá giảm dần</option>
+                        <option value="newest" selected="@(selectedSort == "newest")">Mới nhất</option>
+                        <option value="price_asc" selected="@(selectedSort == "price_asc")">Giá tăng dần</option>
+                        <option value="price_desc" selected="@(selectedSort == "price_desc")">Giá giảm dần</option>
                     </select>
                 </div>
             </div>
@@ -147,8 +178,8 @@
                 <div class="empty-state text-center py-5 px-3 rounded-2 bg-cream">
                     <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
                     <h5 style="font-size: 18px; font-weight: 600;">Chưa tìm thấy sản phẩm phù hợp</h5>
-                    <p class="text-muted mb-3" style="font-size: 15px;">Bạn hãy thử tìm bằng từ khóa khác hoặc xem toàn bộ bộ sưu tập của For Her nhé.</p>
-                    <a asp-action="Index" class="btn-hagoo-minimal">Xem tất cả sản phẩm</a>
+                    <p class="text-muted mb-3" style="font-size: 15px;">Bạn hãy thử chọn khoảng giá hoặc kích cỡ khác nhé.</p>
+                    <a asp-action="Index" asp-route-category="@category" class="btn-hagoo-minimal">Xem tất cả sản phẩm</a>
                 </div>
             }
             else
@@ -161,14 +192,68 @@
                 </div>
             }
 
-            <nav class="mt-5" aria-label="Phân trang">
-                <ul class="pagination justify-content-center gap-2">
-                    <li class="page-item disabled"><a class="page-link rounded-1" href="#"><i class="bi bi-chevron-left"></i></a></li>
-                    <li class="page-item active"><a class="page-link rounded-1" href="#">1</a></li>
-                    <li class="page-item"><a class="page-link rounded-1" href="#">2</a></li>
-                    <li class="page-item"><a class="page-link rounded-1" href="#"><i class="bi bi-chevron-right"></i></a></li>
-                </ul>
-            </nav>
+            @if (Model.Count > 12)
+            {
+                <nav class="mt-5" aria-label="Phân trang">
+                    <ul class="pagination justify-content-center gap-2">
+                        <li class="page-item disabled"><a class="page-link rounded-1" href="#"><i class="bi bi-chevron-left"></i></a></li>
+                        <li class="page-item active"><a class="page-link rounded-1" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link rounded-1" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link rounded-1" href="#"><i class="bi bi-chevron-right"></i></a></li>
+                    </ul>
+                </nav>
+            }
         </section>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Xử lý chọn Size (cho phép bấm chọn hoặc bấm lần 2 để bỏ chọn)
+            const sizeBtns = document.querySelectorAll('.filter-size-btn');
+            const sizeInput = document.getElementById('selectedSizeInput');
+            sizeBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const sz = this.getAttribute('data-size');
+                    if (this.classList.contains('active')) {
+                        this.classList.remove('active');
+                        sizeInput.value = '';
+                    } else {
+                        sizeBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        sizeInput.value = sz;
+                    }
+                });
+            });
+
+            // Xử lý chọn Màu sắc (cho phép bấm chọn hoặc bấm lần 2 để bỏ chọn)
+            const colorBtns = document.querySelectorAll('.filter-color-btn');
+            const colorInput = document.getElementById('selectedColorInput');
+            colorBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const col = this.getAttribute('data-color');
+                    if (this.classList.contains('active')) {
+                        this.classList.remove('active');
+                        colorInput.value = '';
+                    } else {
+                        colorBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        colorInput.value = col;
+                    }
+                });
+            });
+
+            // Xử lý Sắp xếp
+            const sortSelect = document.getElementById('sortSelect');
+            if (sortSelect) {
+                sortSelect.addEventListener('change', function () {
+                    const sortInput = document.getElementById('selectedSortInput');
+                    if (sortInput) sortInput.value = this.value;
+                    const form = document.getElementById('filterForm');
+                    if (form) form.submit();
+                });
+            }
+        });
+    </script>
+}

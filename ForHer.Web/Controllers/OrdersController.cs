@@ -20,7 +20,7 @@ public class OrdersController : Controller
 
     // GET: /Orders/Checkout (Hiển thị trang thanh toán)
     [HttpGet]
-    public IActionResult Checkout()
+    public async Task<IActionResult> Checkout()
     {
         var cart = _cartService.GetCart();
         if (cart.Items.Count == 0)
@@ -33,6 +33,27 @@ public class OrdersController : Controller
         {
             Cart = cart
         };
+
+        if (User.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(User.Identity.Name))
+        {
+            var uname = User.Identity.Name.Trim();
+            var appUser = await _dbContext.Users.FirstOrDefaultAsync(u => u.UserName == uname || u.Email == uname);
+            var phone = appUser?.PhoneNumber ?? (uname.All(char.IsDigit) ? uname : "");
+            var email = appUser?.Email ?? (uname.Contains('@') ? uname : "");
+            var customer = await _dbContext.Customers.Include(c => c.Addresses).FirstOrDefaultAsync(c => (phone != "" && c.Phone == phone) || (email != "" && c.Email == email));
+
+            model.FullName = customer?.FullName ?? appUser?.FullName ?? "";
+            model.Phone = customer?.Phone ?? appUser?.PhoneNumber ?? (uname.All(char.IsDigit) ? uname : "");
+            model.Email = customer?.Email ?? appUser?.Email ?? (uname.Contains('@') ? uname : "");
+
+            var defaultAddr = customer?.Addresses.FirstOrDefault(a => a.IsDefault) ?? customer?.Addresses.FirstOrDefault();
+            if (defaultAddr != null)
+            {
+                model.Address = defaultAddr.StreetAddress;
+                model.City = defaultAddr.City;
+                model.District = defaultAddr.District ?? "";
+            }
+        }
 
         return View(model);
     }
@@ -263,9 +284,26 @@ public class OrdersController : Controller
         }
         else if (User.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(User.Identity.Name))
         {
-            var uname = User.Identity.Name;
+            var uname = User.Identity.Name.Trim();
+            // Lấy thông tin AppUser từ Identity
+            var appUser = await _dbContext.Users.FirstOrDefaultAsync(u => u.UserName == uname || u.Email == uname);
+            var userPhone = appUser?.PhoneNumber ?? uname;
+            var userEmail = appUser?.Email ?? uname;
+
+            // Lấy thông tin Customer tương ứng theo Phone hoặc Email
+            var customer = await _dbContext.Customers.FirstOrDefaultAsync(c => c.Phone == userPhone || c.Email == userEmail || c.Phone == uname || c.Email == uname);
+            var custPhone = customer?.Phone ?? userPhone;
+            var custEmail = customer?.Email ?? userEmail;
+            var custId = customer?.Id;
+
             results = await query
-                .Where(o => o.Phone == uname || o.Email == uname)
+                .Where(o => (custId.HasValue && o.CustomerId == custId.Value) || 
+                            o.Phone == custPhone || 
+                            o.Email == custEmail || 
+                            o.Phone == userPhone || 
+                            o.Email == userEmail || 
+                            o.Phone == uname || 
+                            o.Email == uname)
                 .OrderByDescending(o => o.OrderDate)
                 .ToListAsync();
         }

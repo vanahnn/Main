@@ -130,17 +130,21 @@
 <body>
 <div class="d-flex">
     <aside class="admin-sidebar p-3 flex-shrink-0">
-        <a class="admin-brand d-flex align-items-center gap-2 mb-4 text-decoration-none" asp-area="Admin" asp-controller="Home" asp-action="Index">
+        <a class="admin-brand d-flex align-items-center gap-2 mb-4 text-decoration-none" asp-area="Admin" asp-controller="@(User.IsInRole("Admin") ? "Home" : "Orders")" asp-action="Index">
             <span class="brand-logo-text">FOR HER</span>
             <span class="brand-badge">OMS</span>
         </a>
         
         <ul class="nav flex-column gap-1">
-            <li class="nav-item">
-                <a class="nav-link @(currentController == "Home" ? "active" : "")" asp-area="Admin" asp-controller="Home" asp-action="Index">
-                    <i class="bi bi-speedometer2 me-2"></i>Tổng quan
-                </a>
-            </li>
+            @* Báo cáo Dashboard: Độc quyền Quản lý (Admin/Manager) theo SRS Table 7 & BR-26 *@
+            @if (User.IsInRole("Admin"))
+            {
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Home" ? "active" : "")" asp-area="Admin" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-speedometer2 me-2"></i>Tổng quan
+                    </a>
+                </li>
+            }
 
             <div class="admin-header"></div>
             <div class="nav-header">Quản lý Bán hàng</div>
@@ -155,27 +159,29 @@
                     <i class="bi bi-bag me-2"></i>Sản phẩm
                 </a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link @(currentController == "Categories" ? "active" : "")" asp-area="Admin" asp-controller="Categories" asp-action="Index">
-                    <i class="bi bi-tags me-2"></i>Danh mục
-                </a>
-            </li>
 
-            <div class="nav-header">Nội dung & Quảng bá</div>
-
-            <li class="nav-item">
-                <a class="nav-link @(currentController == "Banners" ? "active" : "")" asp-area="Admin" asp-controller="Banners" asp-action="Index">
-                    <i class="bi bi-images me-2"></i>Banner quảng cáo
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link @(currentController == "Policies" ? "active" : "")" asp-area="Admin" asp-controller="Policies" asp-action="Index">
-                    <i class="bi bi-file-earmark-text me-2"></i>Chính sách
-                </a>
-            </li>
-
+            @* Danh mục & Nội dung quản bá: Chỉ Quản lý có quyền biên tập theo SRS Table 7 *@
             @if (User.IsInRole("Admin"))
             {
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Categories" ? "active" : "")" asp-area="Admin" asp-controller="Categories" asp-action="Index">
+                        <i class="bi bi-tags me-2"></i>Danh mục
+                    </a>
+                </li>
+
+                <div class="nav-header">Nội dung & Quảng bá</div>
+
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Banners" ? "active" : "")" asp-area="Admin" asp-controller="Banners" asp-action="Index">
+                        <i class="bi bi-images me-2"></i>Banner quảng cáo
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Policies" ? "active" : "")" asp-area="Admin" asp-controller="Policies" asp-action="Index">
+                        <i class="bi bi-file-earmark-text me-2"></i>Chính sách
+                    </a>
+                </li>
+
                 <div class="nav-header">Hệ thống & Phân quyền</div>
                 <li class="nav-item">
                     <a class="nav-link @(currentController == "Users" ? "active" : "")" asp-area="Admin" asp-controller="Users" asp-action="Index">

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ForHer.Web.Areas.Admin.Controllers;
 
-// Trang tổng quan khu quản trị & Báo cáo doanh thu
+// Trang tổng quan khu quản trị & Báo cáo doanh thu (Độc quyền Quản lý - Manager theo BR-26 & SRS Table 7)
 [Area("Admin")]
 [Authorize(Roles = "Admin,Staff")]
 public class HomeController : Controller
@@ -26,13 +26,30 @@ public class HomeController : Controller
     // GET: /Admin
     public async Task<IActionResult> Index()
     {
+        // Theo SRS Table 7 & BR-26: Phân hệ Dashboard & Báo cáo doanh thu là ĐỘC QUYỀN của Quản lý (Manager/Admin).
+        // Nhân viên (Staff) khi vào Admin sẽ chuyển hướng trực tiếp sang trang Quản lý đơn hàng (/Admin/Orders).
+        if (!User.IsInRole("Admin"))
+        {
+            return RedirectToAction("Index", "Orders", new { area = "Admin" });
+        }
+
         var vm = new DashboardVM();
 
-        // 1. Thống kê sản phẩm, danh mục, khách hàng
+        // 1. Thống kê sản phẩm, danh mục, khách hàng và nhân sự nội bộ
         vm.TotalProducts = await _products.CountAsync();
         vm.TotalCategories = await _categories.CountAsync();
         vm.TotalCustomers = await _db.Customers.CountAsync();
-        vm.TotalStaffUsers = await _db.Users.CountAsync();
+
+        // Đếm chính xác số lượng tài khoản nhân sự nội bộ (Admin & Staff), không đếm tài khoản Customer
+        var staffRoleIds = await _db.Roles
+            .Where(r => r.Name == "Admin" || r.Name == "Staff")
+            .Select(r => r.Id)
+            .ToListAsync();
+        vm.TotalStaffUsers = await _db.UserRoles
+            .Where(ur => staffRoleIds.Contains(ur.RoleId))
+            .Select(ur => ur.UserId)
+            .Distinct()
+            .CountAsync();
 
         // 2. Thống kê đơn hàng & trạng thái
         var orders = await _db.Orders
