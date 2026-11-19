@@ -37,6 +37,7 @@ public class HomeController : Controller
         // 2. Thống kê đơn hàng & trạng thái
         var orders = await _db.Orders
             .Include(o => o.Customer)
+            .Include(o => o.OrderDetails)
             .OrderByDescending(o => o.OrderDate)
             .ToListAsync();
 
@@ -73,6 +74,32 @@ public class HomeController : Controller
             vm.ChartDates.Add(date.ToString("dd/MM"));
             vm.ChartRevenues.Add(dayRevenue);
         }
+
+        // Doanh thu 6 tháng gần nhất, không tính đơn hủy
+        for (int i = 5; i >= 0; i--)
+        {
+            var month = startOfMonth.AddMonths(-i);
+            var nextMonth = month.AddMonths(1);
+            vm.MonthChartLabels.Add(month.ToString("MM/yyyy"));
+            vm.MonthChartRevenues.Add(validOrders
+                .Where(o => o.OrderDate >= month && o.OrderDate < nextMonth)
+                .Sum(o => o.TotalAmount));
+        }
+
+        // Top 5 sản phẩm theo số lượng bán (không tính đơn hủy)
+        var bestSellers = validOrders.SelectMany(o => o.OrderDetails)
+            .GroupBy(d => new { d.ProductId, d.ProductName })
+            .Select(g => new { Name = g.Key.ProductName, Quantity = g.Sum(d => d.Quantity) })
+            .OrderByDescending(x => x.Quantity).Take(5).ToList();
+        vm.BestSellerNames = bestSellers.Select(x => x.Name).ToList();
+        vm.BestSellerQuantities = bestSellers.Select(x => x.Quantity).ToList();
+
+        // Doanh thu phân theo kho xuất, không tính đơn hủy
+        vm.ShowroomNames = new List<string> { "Showroom Q3", "Showroom Q6" };
+        vm.ShowroomRevenues = new List<decimal> {
+            validOrders.Where(o => o.ShowroomCode == "Q3").Sum(o => o.TotalAmount),
+            validOrders.Where(o => o.ShowroomCode == "Q6").Sum(o => o.TotalAmount)
+        };
 
         // 5. Đơn hàng gần nhất
         vm.RecentOrders = orders.Take(5).ToList();

@@ -80,38 +80,56 @@ public static class DbSeeder
         }
     }
 
-    // Banner trang chủ mẫu
+    // Banner trang chủ mẫu (Đồng bộ 4 Hero Banner thực tế của ForHerShop.vn)
     private static async Task SeedBannersAsync(ApplicationDbContext db)
     {
         if (await db.Banners.AnyAsync())
-            return;
+        {
+            var oldBanners = await db.Banners.Where(b => b.ImageUrl != null && b.ImageUrl.StartsWith("/images/banner-")).ToListAsync();
+            if (oldBanners.Count > 0)
+            {
+                db.Banners.RemoveRange(oldBanners);
+                await db.SaveChangesAsync();
+            }
+            if (await db.Banners.AnyAsync())
+                return;
+        }
 
         db.Banners.AddRange(
             new Banner
             {
-                Title = "Bộ sưu tập Áo dài 2026",
-                ImageUrl = "/images/banner-1.png",
-                LinkUrl = "/Product?category=ao-dai",
-                Description = "Thanh lịch, tinh tế cho mọi dịp lễ",
+                Title = "BST Áo Dài Vân Hạ 2026",
+                ImageUrl = "/images/hero-banner-1.jpg",
+                LinkUrl = "/Product?q=Vân Hạ",
+                Description = "Vân nhẹ trôi ngang sắc hạ, Áo dài thướt tha như cả trời mơ",
                 DisplayOrder = 1,
                 IsActive = true
             },
             new Banner
             {
-                Title = "Đầm dự tiệc sang trọng",
-                ImageUrl = "/images/banner-2.png",
-                LinkUrl = "/Product?category=dam",
-                Description = "Tôn lên vẻ đẹp quyến rũ của phái đẹp",
+                Title = "Nét Duyên Áo Dài 2026",
+                ImageUrl = "/images/hero-banner-2.jpg",
+                LinkUrl = "/Product?category=Áo dài",
+                Description = "Tôn vinh khí chất thanh thuần của nàng thơ Việt",
                 DisplayOrder = 2,
                 IsActive = true
             },
             new Banner
             {
-                Title = "Ưu đãi mùa mới - Giảm đến 30%",
-                ImageUrl = "/images/banner-3.png",
-                LinkUrl = "/Product",
-                Description = "Săn ngay các mẫu hot với giá ưu đãi",
+                Title = "BST Điểm Xuân Thời Trang 2026",
+                ImageUrl = "/images/hero-banner-3.jpg",
+                LinkUrl = "/Product?filter=new",
+                Description = "Thiết kế mới nhất mùa thời trang 2026",
                 DisplayOrder = 3,
+                IsActive = true
+            },
+            new Banner
+            {
+                Title = "BST Đầm Mùa Lễ Hội",
+                ImageUrl = "/images/hero-banner-4.jpg",
+                LinkUrl = "/Product?category=Đầm",
+                Description = "Đầm thiết kế sang trọng dành cho phái đẹp",
+                DisplayOrder = 4,
                 IsActive = true
             });
 
@@ -237,16 +255,36 @@ public static class DbSeeder
 
     private static async Task SeedProductsAsync(ApplicationDbContext db)
     {
-        if (await db.Products.AnyAsync())
-            return;
-
         var categories = await db.Categories.ToListAsync();
+        var existingList = await db.Products.Include(p => p.Images).Include(p => p.Variants).ToListAsync();
         var index = 1;
 
         foreach (var vm in MockData.Products)
         {
             var category = categories.FirstOrDefault(c => c.Name == vm.Category) ?? categories.First();
             var sku = $"SP{index:0000}";
+            var existing = existingList.FirstOrDefault(p => p.Sku == sku);
+            if (existing != null)
+            {
+                existing.Name = vm.Name;
+                existing.Slug = SlugHelper.Generate(vm.Name);
+                existing.Price = vm.Price;
+                existing.OldPrice = vm.OldPrice;
+                existing.Material = vm.Material;
+                existing.Description = vm.Description;
+                existing.CategoryId = category.Id;
+                if (existing.Images.All(i => i.ImageUrl.StartsWith("/images/", StringComparison.OrdinalIgnoreCase)))
+                {
+                    db.ProductImages.RemoveRange(existing.Images);
+                    var ord = 0;
+                    foreach (var url in vm.Gallery)
+                    {
+                        existing.Images.Add(new ProductImage { ImageUrl = url, IsPrimary = ord == 0, DisplayOrder = ord++ });
+                    }
+                }
+                index++;
+                continue;
+            }
 
             var product = new Product
             {
@@ -403,7 +441,7 @@ public static class DbSeeder
                         ProductName = p1.Name,
                         ImageUrl = p1.Images.FirstOrDefault()?.ImageUrl ?? "/images/product-1.png",
                         Size = "M",
-                        ColorName = "Hồng pastel",
+                        ColorName = "Xanh rêu",
                         UnitPrice = p1.Price,
                         Quantity = 1,
                         LineTotal = p1.Price
@@ -445,7 +483,7 @@ public static class DbSeeder
                         ProductName = p2.Name,
                         ImageUrl = p2.Images.FirstOrDefault()?.ImageUrl ?? "/images/product-2.png",
                         Size = "S",
-                        ColorName = "Trắng ngọc trai",
+                        ColorName = "Hoa lam trắng",
                         UnitPrice = p2.Price,
                         Quantity = 2,
                         LineTotal = p2.Price * 2
@@ -493,7 +531,7 @@ public static class DbSeeder
                         ProductName = p3.Name,
                         ImageUrl = p3.Images.FirstOrDefault()?.ImageUrl ?? "/images/product-3.png",
                         Size = "L",
-                        ColorName = "Xanh mint",
+                        ColorName = "Sọc xanh pastel",
                         UnitPrice = p3.Price,
                         Quantity = 1,
                         LineTotal = p3.Price
@@ -532,7 +570,7 @@ public static class DbSeeder
                         ProductName = p1.Name,
                         ImageUrl = p1.Images.FirstOrDefault()?.ImageUrl ?? "/images/product-1.png",
                         Size = "M",
-                        ColorName = "Hồng pastel",
+                        ColorName = "Xanh rêu",
                         UnitPrice = p1.Price,
                         Quantity = 1,
                         LineTotal = p1.Price
@@ -572,7 +610,7 @@ public static class DbSeeder
                         ProductName = p2.Name,
                         ImageUrl = p2.Images.FirstOrDefault()?.ImageUrl ?? "/images/product-2.png",
                         Size = "S",
-                        ColorName = "Trắng ngọc trai",
+                        ColorName = "Hoa lam trắng",
                         UnitPrice = p2.Price,
                         Quantity = 1,
                         LineTotal = p2.Price

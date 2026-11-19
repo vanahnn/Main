@@ -1,8 +1,14 @@
-﻿@model HomeVM
+@model HomeVM
 @{
     ViewData["Title"] = "Trang chủ";
 }
 
+<section class="fh-opening" aria-label="For Her Fashion 2026">
+ <div class="container fh-opening-layout">
+  <div class="fh-opening-left"><span class="fh-sparkle">✦ &nbsp; FOR HER / THE NEW EDITION</span><h1>Thời trang là cách <em>nàng tỏa sáng.</em></h1><p>Khám phá những thiết kế nữ tính, thanh lịch và đầy cảm hứng — dành riêng cho phiên bản rực rỡ nhất của bạn.</p><div class="fh-opening-actions"><a asp-controller="Product" asp-action="Index" class="fh-primary-cta">MUA SẮM NGAY <i class="bi bi-arrow-up-right"></i></a><a href="#new-arrivals" class="fh-text-cta">Khám phá hàng mới <i class="bi bi-arrow-down-right"></i></a></div></div>
+  <div class="fh-opening-right"><span class="fh-opening-number">01 / 04</span><span>NEW SEASON<br/>NEW EXPRESSION</span><div class="fh-orbit">✳</div></div>
+ </div>
+</section>
 <!-- ========== 1. HERO BANNER CHUẨN XÁC FOR HER (TỰ CO GIÃN 100%, ĐẦY ĐỦ NÚT CHUYỂN TIẾP TRƯỚC / SAU) ========== -->
 <section class="hero-banner" id="heroBanner" onmouseenter="pauseHeroSlider()" onmouseleave="resumeHeroSlider()">
     <div class="hero-slider-track">
@@ -52,12 +58,20 @@
     </div>
 </section>
 
+<section class="forher-editorial" aria-label="Khám phá bộ sưu tập For Her">
+    <div class="container forher-editorial-inner">
+        <div class="forher-editorial-copy">Vẻ đẹp của bạn, <em>dấu ấn riêng của bạn.</em></div>
+        <a asp-controller="Product" asp-action="Index" class="forher-editorial-link">Khám phá thiết kế <i class="bi bi-arrow-up-right ms-1"></i></a>
+    </div>
+</section>
+
+<section class="fh-value-ribbon" aria-label="Điểm nổi bật"><div class="container fh-value-items"><span><i class="bi bi-stars"></i> PHONG CÁCH RIÊNG</span><span><i class="bi bi-heart"></i> THIẾT KẾ NỮ TÍNH</span><span><i class="bi bi-bag-heart"></i> CHỌN ĐỒ THẬT DỄ</span><span><i class="bi bi-gem"></i> TINH TẾ MỖI NGÀY</span></div></section>
 <!-- ========== 2. DANH MỤC THỜI TRANG NỔI BẬT (LOOKBOOK CATEGORY 3:4) ========== -->
 <section class="section-padding">
     <div class="container">
         <div class="section-header">
             <div class="section-eyebrow">Dòng Sản Phẩm Tiêu Biểu</div>
-            <h2 class="section-title">Danh Mục Nổi Bật</h2>
+            <h2 class="section-title">Chọn phong cách của nàng</h2>
             <p class="section-desc">Được may thủ công tỉ mỉ trên chất liệu lụa tơ tằm, gấm dệt và voan tơ cao cấp</p>
         </div>
 
@@ -123,7 +137,7 @@
     <div class="container">
         <div class="section-header">
             <div class="section-eyebrow">New In &bull; BST Xuân Hè 2026</div>
-            <h2 class="section-title">Sản Phẩm Mới Nhất</h2>
+            <h2 class="section-title">Vừa lên kệ, đã phải yêu</h2>
             <p class="section-desc">Rê chuột để xem ảnh góc sau &amp; chọn nhanh size đặt hàng ngay lập tức</p>
         </div>
 
@@ -172,7 +186,7 @@
     <div class="container">
         <div class="section-header">
             <div class="section-eyebrow">Best Sellers &bull; Được Yêu Thích Nhất</div>
-            <h2 class="section-title">Nàng Lựa Chọn Nhiều Nhất</h2>
+            <h2 class="section-title">Những thiết kế được yêu thích</h2>
             <p class="section-desc">Những thiết kế biểu tượng làm nên dấu ấn thương hiệu For Her</p>
         </div>
 

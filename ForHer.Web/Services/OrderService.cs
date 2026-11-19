@@ -116,7 +116,13 @@ public class OrderService : IOrderService
 
             if (product.Variants.Count > 0)
             {
-                var variant = product.Variants.FirstOrDefault(v => v.Size == d.Size && v.ColorName == d.ColorName);
+                var variant = product.Variants.FirstOrDefault(v =>
+                        string.Equals(v.Size, d.Size, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(v.ColorName, d.ColorName, StringComparison.OrdinalIgnoreCase))
+                    ?? product.Variants.FirstOrDefault(v =>
+                        string.Equals(v.Size, d.Size, StringComparison.OrdinalIgnoreCase))
+                    ?? product.Variants.FirstOrDefault();
+
                 if (variant is null)
                     return $"Không tìm thấy biến thể (size {d.Size}, màu {d.ColorName}) của \"{d.ProductName}\".";
 

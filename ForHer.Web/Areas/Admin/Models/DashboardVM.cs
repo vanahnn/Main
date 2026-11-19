@@ -27,6 +27,14 @@ public class DashboardVM
     public List<string> ChartDates { get; set; } = new();
     public List<decimal> ChartRevenues { get; set; } = new();
 
+    // Biểu đồ tổng quan lấy từ đơn hàng thực tế
+    public List<string> MonthChartLabels { get; set; } = new();
+    public List<decimal> MonthChartRevenues { get; set; } = new();
+    public List<string> BestSellerNames { get; set; } = new();
+    public List<int> BestSellerQuantities { get; set; } = new();
+    public List<string> ShowroomNames { get; set; } = new();
+    public List<decimal> ShowroomRevenues { get; set; } = new();
+
     // Danh sách đơn hàng mới nhất cần chú ý
     public List<Order> RecentOrders { get; set; } = new();
 

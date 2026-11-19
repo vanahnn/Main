@@ -61,7 +61,6 @@ public class OrdersController : Controller
         var orderCode = $"FH-{DateTime.Now:yyMMdd}-{randomSuffix}";
 
         // 2. Tạo đối tượng đơn hàng Entity Model
-        //    Xác định showroom lấy hàng: giao tận nơi mặc định Quận 3; nhận tại showroom theo lựa chọn của khách
         var isShowroomPickup = model.DeliveryType == "NhanTaiShowroom";
         var showroomCode = isShowroomPickup && model.SelectedShowroom != null && model.SelectedShowroom.Contains("Quận 6")
             ? "Q6"
@@ -73,8 +72,8 @@ public class OrdersController : Controller
             CustomerName = model.FullName.Trim(),
             Phone = model.Phone.Trim(),
             Email = model.Email?.Trim(),
-            ShippingAddress = model.DeliveryType == "NhanTaiShowroom" 
-                ? $"Nhận tại: {model.SelectedShowroom}" 
+            ShippingAddress = model.DeliveryType == "NhanTaiShowroom"
+                ? $"Nhận tại: {model.SelectedShowroom}"
                 : $"{model.Address}, {model.City}",
             DeliveryType = model.DeliveryType == "NhanTaiShowroom" ? "Nhận tại showroom" : "Giao hàng tận nơi",
             ShowroomCode = showroomCode,
@@ -116,7 +115,7 @@ public class OrdersController : Controller
             CreatedAt = DateTime.Now
         });
 
-        // 4. Tìm hoặc tạo hồ sơ Khách hàng theo số điện thoại (khách quen được tái sử dụng)
+        // 4. Tìm hoặc tạo hồ sơ Khách hàng theo số điện thoại
         var phone = model.Phone.Trim();
         var customer = await _dbContext.Customers.FirstOrDefaultAsync(c => c.Phone == phone);
         if (customer == null)
@@ -133,7 +132,6 @@ public class OrdersController : Controller
         }
         else
         {
-            // Cập nhật lại thông tin mới nhất của khách quen
             customer.FullName = model.FullName.Trim();
             if (!string.IsNullOrWhiteSpace(model.Email))
             {
@@ -141,7 +139,7 @@ public class OrdersController : Controller
             }
         }
 
-        // 5. Lưu địa chỉ nhận hàng vào sổ địa chỉ (chỉ khi giao hàng tận nơi, tránh trùng lặp)
+        // 5. Lưu địa chỉ nhận hàng vào sổ địa chỉ
         if (model.DeliveryType == "GiaoHang")
         {
             var street = model.Address.Trim();
@@ -170,7 +168,7 @@ public class OrdersController : Controller
         // 6. Gắn đơn hàng với khách hàng vừa tìm/tạo
         order.Customer = customer;
 
-        // 7. Lưu vào Database (nếu DB đang chạy)
+        // 7. Lưu vào Database
         try
         {
             _dbContext.Orders.Add(order);
@@ -181,7 +179,7 @@ public class OrdersController : Controller
             Console.WriteLine($"[Orders Notice] Không thể lưu vào CSDL: {ex.Message}");
         }
 
-        // 5. Lưu thông tin tóm tắt vào TempData để trang Confirmation hiển thị
+        // Lưu thông tin tóm tắt vào TempData dự phòng
         TempData["SuccessOrderCode"] = orderCode;
         TempData["SuccessFullName"] = order.CustomerName;
         TempData["SuccessPhone"] = order.Phone;
@@ -189,28 +187,89 @@ public class OrdersController : Controller
         TempData["SuccessTotalAmount"] = order.TotalAmount.ToString("N0") + " ₫";
         TempData["SuccessPaymentMethod"] = order.PaymentMethod;
 
-        // 6. Xóa sạch giỏ hàng sau khi đặt thành công
+        // Xóa sạch giỏ hàng sau khi đặt thành công
         _cartService.ClearCart();
 
         return RedirectToAction(nameof(Confirmation), new { code = orderCode });
     }
 
-    // GET: /Orders/Confirmation (Trang thông báo đặt hàng thành công)
+    // GET: /Orders/Confirmation (Trang thông báo đặt hàng thành công - đọc trực tiếp từ CSDL để F5 không bị mất)
     [HttpGet]
-    public IActionResult Confirmation(string? code)
+    public async Task<IActionResult> Confirmation(string? code)
     {
         if (string.IsNullOrWhiteSpace(code))
         {
             return RedirectToAction("Index", "Home");
         }
 
+        var dbOrder = await _dbContext.Orders
+            .Include(o => o.OrderDetails)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(o => o.OrderCode == code);
+
         ViewBag.OrderCode = code;
-        ViewBag.FullName = TempData["SuccessFullName"] as string ?? "Quý khách";
-        ViewBag.Phone = TempData["SuccessPhone"] as string ?? "";
-        ViewBag.Address = TempData["SuccessAddress"] as string ?? "";
-        ViewBag.TotalAmount = TempData["SuccessTotalAmount"] as string ?? "";
-        ViewBag.PaymentMethod = TempData["SuccessPaymentMethod"] as string ?? "Thanh toán khi nhận hàng (COD)";
+        if (dbOrder != null)
+        {
+            ViewBag.FullName = dbOrder.CustomerName;
+            ViewBag.Phone = dbOrder.Phone;
+            ViewBag.Address = dbOrder.ShippingAddress;
+            ViewBag.TotalAmount = dbOrder.TotalAmount.ToString("N0") + " ₫";
+            ViewBag.PaymentMethod = dbOrder.PaymentMethod;
+            ViewBag.Status = dbOrder.Status;
+            ViewBag.OrderDate = dbOrder.OrderDate;
+        }
+        else
+        {
+            ViewBag.FullName = TempData["SuccessFullName"] as string ?? "Quý khách";
+            ViewBag.Phone = TempData["SuccessPhone"] as string ?? "";
+            ViewBag.Address = TempData["SuccessAddress"] as string ?? "";
+            ViewBag.TotalAmount = TempData["SuccessTotalAmount"] as string ?? "";
+            ViewBag.PaymentMethod = TempData["SuccessPaymentMethod"] as string ?? "Thanh toán khi nhận hàng (COD)";
+            ViewBag.Status = "Chờ xác nhận";
+            ViewBag.OrderDate = DateTime.Now;
+        }
 
         return View();
+    }
+
+    // GET: /Orders/Track (Tra cứu trạng thái đơn hàng & lịch sử đơn hàng của khách - UC05: KH7.1, KH7.2)
+    [HttpGet]
+    public async Task<IActionResult> Track(string? code, string? phone)
+    {
+        ViewBag.SearchCode = code;
+        ViewBag.SearchPhone = phone;
+
+        var query = _dbContext.Orders
+            .Include(o => o.OrderDetails)
+            .Include(o => o.StatusHistories)
+            .AsNoTracking();
+
+        var results = new List<Order>();
+
+        if (!string.IsNullOrWhiteSpace(code) || !string.IsNullOrWhiteSpace(phone))
+        {
+            var q = query;
+            if (!string.IsNullOrWhiteSpace(code))
+            {
+                var c = code.Trim().TrimStart('#');
+                q = q.Where(o => o.OrderCode.Contains(c));
+            }
+            if (!string.IsNullOrWhiteSpace(phone))
+            {
+                var p = phone.Trim();
+                q = q.Where(o => o.Phone.Contains(p));
+            }
+            results = await q.OrderByDescending(o => o.OrderDate).ToListAsync();
+        }
+        else if (User.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(User.Identity.Name))
+        {
+            var uname = User.Identity.Name;
+            results = await query
+                .Where(o => o.Phone == uname || o.Email == uname)
+                .OrderByDescending(o => o.OrderDate)
+                .ToListAsync();
+        }
+
+        return View(results);
     }
 }

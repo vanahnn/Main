@@ -1,0 +1,135 @@
+@model List<ForHer.Web.Models.Order>
+@{
+    ViewData["Title"] = "Tra cứu đơn hàng";
+    string? searchCode = ViewBag.SearchCode as string;
+    string? searchPhone = ViewBag.SearchPhone as string;
+}
+
+<section class="page-banner">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                <li class="breadcrumb-item active">Tra cứu đơn hàng</li>
+            </ol>
+        </nav>
+        <h1 class="page-banner-title">Tra Cứu & Lịch Sử Đơn Hàng</h1>
+        <p class="page-banner-desc">Nhập mã đơn hàng hoặc số điện thoại đặt hàng để theo dõi tiến trình giao nhận trực tuyến.</p>
+    </div>
+</section>
+
+<div class="container my-4 my-md-5" style="max-width: 960px;">
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body p-4">
+            <form method="get" asp-controller="Orders" asp-action="Track" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold small">Mã đơn hàng</label>
+                    <input type="text" name="code" value="@searchCode" class="form-control" placeholder="VD: FH-261114-1001" />
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold small">Số điện thoại nhận hàng</label>
+                    <input type="text" name="phone" value="@searchPhone" class="form-control" placeholder="VD: 0901234567" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-brand w-100 py-2 fw-semibold">
+                        <i class="bi bi-search me-1"></i>Tra cứu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        @if (!string.IsNullOrWhiteSpace(searchCode) || !string.IsNullOrWhiteSpace(searchPhone))
+        {
+            <div class="text-center py-5 bg-white rounded-3 shadow-sm">
+                <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+                <h5 class="fw-semibold">Không tìm thấy đơn hàng phù hợp</h5>
+                <p class="text-muted small mb-0">Vui lòng kiểm tra lại Mã đơn hàng hoặc Số điện thoại đặt hàng.</p>
+            </div>
+        }
+    }
+    else
+    {
+        @foreach (var order in Model)
+        {
+            var badge = order.Status switch
+            {
+                "Chờ xác nhận" => "bg-warning text-dark",
+                "Đang xử lý" => "bg-info text-dark",
+                "Đang giao" => "bg-primary",
+                "Hoàn thành" => "bg-success",
+                "Đã hủy" => "bg-danger",
+                _ => "bg-secondary"
+            };
+
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <span class="fw-bold fs-5 text-brand">#@order.OrderCode</span>
+                        <span class="text-muted small ms-2">
+                            <i class="bi bi-clock me-1"></i>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                        </span>
+                    </div>
+                    <span class="badge rounded-pill px-3 py-2 @badge">@order.Status</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3 mb-3 small">
+                        <div class="col-md-6">
+                            <div><strong>Người nhận:</strong> @order.CustomerName (@order.Phone)</div>
+                            <div><strong>Địa chỉ:</strong> @order.ShippingAddress</div>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <div><strong>Hình thức:</strong> @order.DeliveryType</div>
+                            <div><strong>Thanh toán:</strong> @order.PaymentMethod</div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive border rounded-2 mb-3">
+                        <table class="table align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-center">Phân loại</th>
+                                    <th class="text-center">SL</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in order.OrderDetails)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/product-1.png" : item.ImageUrl)"
+                                                     style="width:42px;height:42px;object-fit:cover;border-radius:4px;" alt="@item.ProductName" />
+                                                <span class="fw-medium">@item.ProductName</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">Size @item.Size · @item.ColorName</td>
+                                        <td class="text-center">x @item.Quantity</td>
+                                        <td class="text-end fw-semibold">@item.LineTotal.ToString("N0") ₫</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="small text-muted">
+                            @if (order.StatusHistories.Any())
+                            {
+                                var lastHist = order.StatusHistories.OrderByDescending(h => h.CreatedAt).First();
+                                <span><i class="bi bi-clock-history me-1"></i>Cập nhật gần nhất: <strong>@lastHist.Note</strong> (@lastHist.CreatedAt.ToString("dd/MM/yyyy HH:mm"))</span>
+                            }
+                        </div>
+                        <div class="fs-6 fw-bold">
+                            Tổng thanh toán: <span class="text-brand fs-5">@order.TotalAmount.ToString("N0") ₫</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

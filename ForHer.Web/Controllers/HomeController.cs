@@ -26,9 +26,16 @@ public class HomeController : Controller
     {
         var categories = await _categories.GetAllAsync(onlyActive: true);
         var featured = await _products.GetFeaturedAsync(8);
+        var banners = await _db.Banners
+            .Where(b => b.IsActive)
+            .OrderBy(b => b.DisplayOrder)
+            .ThenByDescending(b => b.CreatedAt)
+            .AsNoTracking()
+            .ToListAsync();
 
         var vm = new HomeVM
         {
+            Banners = banners,
             Categories = categories.Select(ProductMapper.ToVM).ToList(),
             NewProducts = ProductMapper.ToVMList(featured.Take(4)),
             BestSellers = ProductMapper.ToVMList(featured.Skip(4).Take(4))

@@ -124,59 +124,48 @@
     .hover-bg:hover { background-color: #f8f9fa; }
 </style>
 
-<!-- Biểu đồ Doanh thu 7 ngày gần nhất & Lối tắt tác vụ -->
+<!-- Dashboard analytics: dữ liệu được tính từ đơn hàng trong database -->
+<style>
+    .analytics-card { border: 1px solid #eee9e7 !important; border-radius: 17px; overflow: hidden; }
+    .analytics-eyebrow { font-size: .68rem; letter-spacing: .13em; font-weight: 800; color: #a6211a; }
+    .analytics-heading { font-size: 1.1rem; font-weight: 750; margin-top: 5px; }
+    .analytics-canvas { position: relative; height: 260px; }
+    .analytics-canvas.tall { height: 280px; }
+    .analytics-toggle .btn { border-color: #a6211a; color: #84231e; }
+    .analytics-toggle .btn.active { background: #a6211a; color: white; }
+</style>
 <div class="row g-4 mb-4">
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <div class="fw-bold"><i class="bi bi-bar-chart-line text-primary me-2"></i>Biểu đồ doanh thu 7 ngày gần nhất</div>
-                <span class="badge bg-light text-muted border">Đơn vị: VNĐ</span>
+        <div class="card analytics-card shadow-sm h-100"><div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
+                <div><div class="analytics-eyebrow">REVENUE PERFORMANCE</div><div class="analytics-heading">Xu hướng doanh thu</div></div>
+                <div class="btn-group analytics-toggle" role="group" aria-label="Khoảng thời gian doanh thu">
+                    <button type="button" class="btn active" id="revenue7Btn" aria-pressed="true">7 ngày</button>
+                    <button type="button" class="btn" id="revenue6Btn" aria-pressed="false">6 tháng</button>
+                </div>
             </div>
-            <div class="card-body">
-                <canvas id="revenueChart" style="max-height: 280px; width: 100%;"></canvas>
-            </div>
-        </div>
+            <div class="analytics-canvas"><canvas id="revenueChart"></canvas></div>
+        </div></div>
     </div>
-
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white py-3 fw-bold">
-                <i class="bi bi-lightning-charge text-warning me-2"></i>Thao tác nhanh
-            </div>
-            <div class="card-body d-flex flex-column gap-2 justify-content-center">
-                <a class="btn btn-primary d-flex align-items-center gap-2 py-2" asp-area="Admin" asp-controller="Products" asp-action="Create">
-                    <i class="bi bi-plus-circle fs-5"></i>
-                    <div>
-                        <div class="fw-semibold text-start">Thêm sản phẩm mới</div>
-                        <div class="small opacity-75 text-start">Tạo sản phẩm, ảnh & bảng size</div>
-                    </div>
-                </a>
-                <a class="btn btn-outline-primary d-flex align-items-center gap-2 py-2" asp-area="Admin" asp-controller="Orders" asp-action="Index">
-                    <i class="bi bi-receipt-cutoff fs-5"></i>
-                    <div>
-                        <div class="fw-semibold text-start">Quản lý đơn hàng</div>
-                        <div class="small text-muted text-start">Xử lý, duyệt đơn và in phiếu</div>
-                    </div>
-                </a>
-                <a class="btn btn-outline-secondary d-flex align-items-center gap-2 py-2" asp-area="Admin" asp-controller="Banners" asp-action="Index">
-                    <i class="bi bi-images fs-5"></i>
-                    <div>
-                        <div class="fw-semibold text-start">Quản lý banner</div>
-                        <div class="small text-muted text-start">Cập nhật slider trang chủ</div>
-                    </div>
-                </a>
-                @if (User.IsInRole("Admin"))
-                {
-                    <a class="btn btn-outline-dark d-flex align-items-center gap-2 py-2" asp-area="Admin" asp-controller="Users" asp-action="Index">
-                        <i class="bi bi-shield-person fs-5"></i>
-                        <div>
-                            <div class="fw-semibold text-start">Phân quyền tài khoản</div>
-                            <div class="small text-muted text-start">Thêm nhân viên và cấp quyền</div>
-                        </div>
-                    </a>
-                }
-            </div>
-        </div>
+        <div class="card analytics-card shadow-sm h-100"><div class="card-body p-4">
+            <div class="analytics-eyebrow">ORDER MIX</div><div class="analytics-heading mb-3">Trạng thái đơn hàng</div>
+            <div class="analytics-canvas"><canvas id="orderStatusChart"></canvas></div>
+        </div></div>
+    </div>
+</div>
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card analytics-card shadow-sm h-100"><div class="card-body p-4">
+            <div class="analytics-eyebrow">BEST SELLERS</div><div class="analytics-heading mb-3">Top 5 sản phẩm bán chạy</div>
+            <div class="analytics-canvas tall"><canvas id="bestSellersChart"></canvas></div>
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card analytics-card shadow-sm h-100"><div class="card-body p-4">
+            <div class="analytics-eyebrow">STORE COMPARISON</div><div class="analytics-heading mb-3">Doanh thu theo showroom</div>
+            <div class="analytics-canvas tall"><canvas id="showroomChart"></canvas></div>
+        </div></div>
     </div>
 </div>
 
@@ -303,42 +292,51 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script>
-        const ctx = document.getElementById('revenueChart').getContext('2d');
-        const chartDates = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartDates));
-        const chartRevenues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartRevenues));
-
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: chartDates,
-                datasets: [{
-                    label: 'Doanh thu (VNĐ)',
-                    data: chartRevenues,
-                    backgroundColor: 'rgba(166, 33, 26, 0.75)',
-                    borderColor: '#A6211A',
-                    borderWidth: 1.5,
-                    borderRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(value) {
-                                return value.toLocaleString('vi-VN') + ' đ';
-                            }
-                        }
-                    }
-                }
+        (() => {
+            if (typeof Chart === 'undefined') return;
+            const dates = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartDates));
+            const revenues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartRevenues));
+            const months = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthChartLabels));
+            const monthRevenues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthChartRevenues));
+            const sellerNames = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.BestSellerNames));
+            const sellerQuantities = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.BestSellerQuantities));
+            const showroomNames = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ShowroomNames));
+            const showroomRevenues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ShowroomRevenues));
+            const statusCounts = [@Model.PendingOrdersCount, @Model.ProcessingOrdersCount, @Model.ShippingOrdersCount, @Model.CompletedOrdersCount, @Model.CancelledOrdersCount];
+            const money = v => new Intl.NumberFormat('vi-VN', {notation:'compact', maximumFractionDigits:1}).format(v) + ' ₫';
+            Chart.defaults.font.family = "system-ui, -apple-system, Segoe UI, sans-serif";
+            Chart.defaults.color = '#777';
+            const revenueChart = new Chart(document.getElementById('revenueChart'), {
+                type:'line', data:{labels:dates, datasets:[{data:revenues, borderColor:'#a6211a', backgroundColor:'rgba(166,33,26,.11)', fill:true, tension:.38, borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#fff', pointBorderColor:'#a6211a', pointBorderWidth:2}]},
+                options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.parsed.y)}}}, scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:money}}}}
+            });
+            const btn7 = document.getElementById('revenue7Btn');
+            const btn6 = document.getElementById('revenue6Btn');
+            function switchRevenue(sixMonths) {
+                revenueChart.data.labels = sixMonths ? months : dates;
+                revenueChart.data.datasets[0].data = sixMonths ? monthRevenues : revenues;
+                revenueChart.update();
+                btn7.classList.toggle('active', !sixMonths);
+                btn6.classList.toggle('active', sixMonths);
+                btn7.setAttribute('aria-pressed', String(!sixMonths));
+                btn6.setAttribute('aria-pressed', String(sixMonths));
             }
-        });
+            btn7.addEventListener('click', () => switchRevenue(false));
+            btn6.addEventListener('click', () => switchRevenue(true));
+            new Chart(document.getElementById('orderStatusChart'), {
+                type:'doughnut', data:{labels:['Chờ xác nhận','Đang xử lý','Đang giao','Hoàn thành','Đã hủy'], datasets:[{data:statusCounts, backgroundColor:['#f3be42','#527bc7','#32b6ca','#32966e','#d74751'], borderColor:'#fff', borderWidth:3}]},
+                options:{responsive:true,maintainAspectRatio:false,cutout:'64%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,usePointStyle:true,font:{size:10}}}}}
+            });
+            new Chart(document.getElementById('bestSellersChart'), {
+                type:'bar', data:{labels:sellerNames, datasets:[{data:sellerQuantities,backgroundColor:'#a6211a',borderRadius:5,barThickness:20}]},
+                options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{precision:0}},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:11}}}}}
+            });
+            new Chart(document.getElementById('showroomChart'), {
+                type:'bar',data:{labels:showroomNames,datasets:[{data:showroomRevenues,backgroundColor:['#a6211a','#d7a09b'],borderRadius:6,barThickness:48}]},
+                options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>money(c.parsed.y)}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:money}}}}
+            });
+        })();
     </script>
 }

@@ -389,7 +389,7 @@ a:hover { color: var(--brand-primary); }
     padding: 0;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
 }
 .nav-menu {
     display: flex;
@@ -1454,6 +1454,7 @@ a:hover { color: var(--brand-primary); }
     .header-top-row { flex-wrap: wrap; padding: 10px 0; }
     .header-search-box { order: 3; width: 100%; max-width: 100%; margin: 8px 0 0 0; }
     .header-nav-row { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .nav-container { justify-content: flex-start; }
     .nav-menu { gap: 16px; white-space: nowrap; }
     .hero-title { font-size: 1.9rem; }
     .hero-banner { height: auto; min-height: 420px; padding: 30px 0; }
