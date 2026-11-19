@@ -283,6 +283,38 @@ public class CartService : ICartService
             }
             else
             {
+                // Kiểm tra giới hạn tồn kho từ database (theo biến thể hoặc sản phẩm)
+                try
+                {
+                    var variant = _dbContext.ProductVariants
+                        .FirstOrDefault(v => v.ProductId == productId &&
+                            v.Size.ToLower() == size.ToLower() &&
+                            v.ColorName.ToLower() == colorName.ToLower());
+
+                    int availableStock = 999;
+                    if (variant != null)
+                    {
+                        availableStock = variant.StockQ3 > 0 ? variant.StockQ3 : (variant.TotalStock > 0 ? variant.TotalStock : 0);
+                    }
+                    else
+                    {
+                        var prod = _dbContext.Products.FirstOrDefault(p => p.Id == productId);
+                        if (prod != null)
+                        {
+                            availableStock = prod.StockQ3 > 0 ? prod.StockQ3 : (prod.TotalStock > 0 ? prod.TotalStock : 0);
+                        }
+                    }
+
+                    if (availableStock > 0 && quantity > availableStock)
+                    {
+                        quantity = availableStock;
+                    }
+                }
+                catch
+                {
+                    // An toàn nếu DB chưa sẵn sàng
+                }
+
                 item.Quantity = quantity;
             }
             SaveCart(cart);

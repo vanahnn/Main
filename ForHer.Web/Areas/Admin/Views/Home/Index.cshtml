@@ -295,7 +295,12 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script>
         (() => {
-            if (typeof Chart === 'undefined') return;
+            if (typeof Chart === 'undefined') {
+                document.querySelectorAll('.analytics-canvas').forEach(el => {
+                    el.innerHTML = '<div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted p-3 text-center"><i class="bi bi-wifi-off fs-3 mb-1 text-warning"></i><div class="small fw-semibold">Không thể tải Chart.js qua CDN</div><div class="text-secondary" style="font-size:11px;">(Vui lòng kết nối mạng để hiển thị biểu đồ phân tích)</div></div>';
+                });
+                return;
+            }
             const dates = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartDates));
             const revenues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartRevenues));
             const months = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthChartLabels));
