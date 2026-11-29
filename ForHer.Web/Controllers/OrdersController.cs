@@ -218,7 +218,7 @@ public class OrdersController : Controller
         // 5. Lưu địa chỉ nhận hàng vào sổ địa chỉ
         if (model.DeliveryType == "GiaoHang")
         {
-            var street = model.Address.Trim();
+            var street = (model.Address ?? string.Empty).Trim();
             var city = model.City.Trim();
             var district = string.IsNullOrWhiteSpace(model.District) ? null : model.District.Trim();
 
