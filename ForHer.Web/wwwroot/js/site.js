@@ -410,9 +410,15 @@ document.addEventListener('DOMContentLoaded', function () {
     function syncShowroom(name) {
         if (label) { label.textContent = name; }
         if (detailLabel) { detailLabel.textContent = name; }
+        // Lưu cookie 30 ngày để server ASP.NET Core nhận diện được chi nhánh ưu tiên
+        document.cookie = "forher_showroom=" + encodeURIComponent(name) + "; path=/; max-age=2592000; SameSite=Lax";
+        var headerInput = document.getElementById('headerShowroomInput');
+        if (headerInput) { headerInput.value = name; }
     }
     var saved = localStorage.getItem('forher_showroom');
-    if (saved) { syncShowroom(saved); }
+    if (saved) { 
+        syncShowroom(saved); 
+    }
 
     document.querySelectorAll('.showroom-item').forEach(function (item) {
         item.addEventListener('click', function (e) {

@@ -131,7 +131,7 @@ public class OrderService : IOrderService
                     var available = useQ6 ? variant.StockQ6 : variant.StockQ3;
                     if (available < d.Quantity)
                         return $"\"{d.ProductName}\" (size {d.Size}, {d.ColorName}) chỉ còn {available} tại {ShowroomName(showroom)}.";
-                    if (useQ6) variant.StockQ6 -= d.Quantity; else variant.StockQ3 -= d.Quantity;
+                    if (useQ6) variant.StockQ6 = Math.Max(0, variant.StockQ6 - d.Quantity); else variant.StockQ3 = Math.Max(0, variant.StockQ3 - d.Quantity);
                 }
                 else
                 {
@@ -139,8 +139,8 @@ public class OrderService : IOrderService
                 }
 
                 // Đồng bộ tồn kho mức sản phẩm theo tổng tồn của các biến thể
-                product.StockQ3 = product.Variants.Sum(v => v.StockQ3);
-                product.StockQ6 = product.Variants.Sum(v => v.StockQ6);
+                product.StockQ3 = Math.Max(0, product.Variants.Sum(v => v.StockQ3));
+                product.StockQ6 = Math.Max(0, product.Variants.Sum(v => v.StockQ6));
             }
             else
             {
@@ -149,7 +149,7 @@ public class OrderService : IOrderService
                     var available = useQ6 ? product.StockQ6 : product.StockQ3;
                     if (available < d.Quantity)
                         return $"\"{d.ProductName}\" chỉ còn {available} tại {ShowroomName(showroom)}.";
-                    if (useQ6) product.StockQ6 -= d.Quantity; else product.StockQ3 -= d.Quantity;
+                    if (useQ6) product.StockQ6 = Math.Max(0, product.StockQ6 - d.Quantity); else product.StockQ3 = Math.Max(0, product.StockQ3 - d.Quantity);
                 }
                 else
                 {

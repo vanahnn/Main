@@ -28,10 +28,12 @@ public class CheckoutVM
     [Display(Name = "Showroom nhận hàng (nếu chọn nhận tại showroom)")]
     public string? SelectedShowroom { get; set; } = "Showroom Quận 3 (68 Nguyễn Đình Chiểu, P. Đa Kao)";
 
-    [Required(ErrorMessage = "Vui lòng nhập địa chỉ nhận hàng")]
+    [Display(Name = "Chi nhánh Showroom ưu tiên")]
+    public string? HeaderShowroom { get; set; }
+
     [StringLength(300, ErrorMessage = "Địa chỉ không vượt quá 300 ký tự")]
     [Display(Name = "Địa chỉ giao hàng")]
-    public string Address { get; set; } = string.Empty;
+    public string? Address { get; set; }
 
     [Display(Name = "Tỉnh / Thành phố")]
     public string City { get; set; } = "TP. Hồ Chí Minh";

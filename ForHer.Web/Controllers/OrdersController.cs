@@ -55,6 +55,18 @@ public class OrdersController : Controller
             }
         }
 
+        // Nhận diện Showroom ưu tiên từ Cookie
+        var showroomCookieGet = Request.Cookies["forher_showroom"];
+        if (!string.IsNullOrEmpty(showroomCookieGet))
+        {
+            var decoded = Uri.UnescapeDataString(showroomCookieGet);
+            if (decoded.Contains("Quận 6"))
+            {
+                model.SelectedShowroom = "Showroom Quận 6 (142 Hậu Giang, Phường 6, Q.6, TP.HCM)";
+                model.HeaderShowroom = "Showroom Quận 6";
+            }
+        }
+
         return View(model);
     }
 
@@ -72,6 +84,20 @@ public class OrdersController : Controller
 
         model.Cart = cart;
 
+        var isShowroomPickup = model.DeliveryType == "NhanTaiShowroom";
+
+        // Nếu là giao hàng tận nơi thì bắt buộc phải nhập địa chỉ
+        if (!isShowroomPickup && string.IsNullOrWhiteSpace(model.Address))
+        {
+            ModelState.AddModelError(nameof(model.Address), "Vui lòng nhập địa chỉ nhận hàng.");
+        }
+
+        // Nếu là nhận tại showroom mà chưa có địa chỉ, tự động gán địa chỉ showroom đã chọn
+        if (isShowroomPickup && string.IsNullOrWhiteSpace(model.Address))
+        {
+            model.Address = model.SelectedShowroom ?? "Showroom Quận 3 (68 Nguyễn Đình Chiểu, P. Đa Kao, Q.3, TP.HCM)";
+        }
+
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -82,10 +108,41 @@ public class OrdersController : Controller
         var orderCode = $"FH-{DateTime.Now:yyMMdd}-{randomSuffix}";
 
         // 2. Tạo đối tượng đơn hàng Entity Model
-        var isShowroomPickup = model.DeliveryType == "NhanTaiShowroom";
-        var showroomCode = isShowroomPickup && model.SelectedShowroom != null && model.SelectedShowroom.Contains("Quận 6")
-            ? "Q6"
-            : "Q3";
+        // Nhận diện Showroom phụ trách theo thứ tự ưu tiên:
+        // - Khách chọn Nhận tại Showroom Quận 6
+        // - Khách chọn Showroom Quận 6 từ Header (model.HeaderShowroom hoặc cookie forher_showroom)
+        // - Khách nhập địa chỉ giao hàng tại Quận 6
+        // - Mặc định: Q3 (Showroom Flagship)
+        var showroomCookie = Request.Cookies["forher_showroom"];
+        var decodedCookie = !string.IsNullOrEmpty(showroomCookie) ? Uri.UnescapeDataString(showroomCookie) : "";
+
+        var isQ6 = false;
+        if (isShowroomPickup && model.SelectedShowroom != null && model.SelectedShowroom.Contains("Quận 6"))
+        {
+            isQ6 = true;
+        }
+        else if (!string.IsNullOrEmpty(model.HeaderShowroom) && model.HeaderShowroom.Contains("Quận 6"))
+        {
+            isQ6 = true;
+        }
+        else if (!string.IsNullOrEmpty(decodedCookie) && decodedCookie.Contains("Quận 6"))
+        {
+            isQ6 = true;
+        }
+        else if (!string.IsNullOrEmpty(model.Address) && (model.Address.Contains("Quận 6", StringComparison.OrdinalIgnoreCase) || model.Address.Contains("Q.6", StringComparison.OrdinalIgnoreCase) || model.Address.Contains("Q6", StringComparison.OrdinalIgnoreCase)))
+        {
+            isQ6 = true;
+        }
+        else if (!string.IsNullOrEmpty(model.District) && (model.District.Contains("Quận 6", StringComparison.OrdinalIgnoreCase) || model.District.Contains("Q.6", StringComparison.OrdinalIgnoreCase) || model.District.Contains("Q6", StringComparison.OrdinalIgnoreCase)))
+        {
+            isQ6 = true;
+        }
+
+        var showroomCode = isQ6 ? "Q6" : "Q3";
+
+        var shippingAddress = model.DeliveryType == "NhanTaiShowroom"
+            ? (isQ6 ? "Nhận tại: Showroom Quận 6 (142 Hậu Giang, Phường 6, Q.6, TP.HCM)" : $"Nhận tại: {model.SelectedShowroom}")
+            : $"{model.Address}, {model.City}";
 
         var order = new Order
         {
@@ -93,9 +150,7 @@ public class OrdersController : Controller
             CustomerName = model.FullName.Trim(),
             Phone = model.Phone.Trim(),
             Email = model.Email?.Trim(),
-            ShippingAddress = model.DeliveryType == "NhanTaiShowroom"
-                ? $"Nhận tại: {model.SelectedShowroom}"
-                : $"{model.Address}, {model.City}",
+            ShippingAddress = shippingAddress,
             DeliveryType = model.DeliveryType == "NhanTaiShowroom" ? "Nhận tại showroom" : "Giao hàng tận nơi",
             ShowroomCode = showroomCode,
             PaymentMethod = model.PaymentMethod switch
@@ -106,8 +161,8 @@ public class OrdersController : Controller
             },
             Notes = model.Notes,
             SubTotal = cart.SubTotal,
-            ShippingFee = cart.ShippingFee,
-            TotalAmount = cart.GrandTotal,
+            ShippingFee = isShowroomPickup ? 0 : cart.ShippingFee,
+            TotalAmount = isShowroomPickup ? cart.SubTotal : cart.GrandTotal,
             Status = "Chờ xác nhận",
             OrderDate = DateTime.Now
         };

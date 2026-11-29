@@ -110,8 +110,8 @@
                         <!-- Khu vực chọn showroom nhận hàng -->
                         <div id="sectionShowroom" style="display: none;">
                             <label asp-for="SelectedShowroom" class="form-label small fw-semibold">Chọn Showroom nhận hàng</label>
-                            <select asp-for="SelectedShowroom" class="form-select rounded-3 py-2">
-                                <option value="Showroom Quận 3 (68 Nguyễn Đình Chiểu, P. Đa Kao, Q.3, TP.HCM)" selected>Showroom Quận 3 (68 Nguyễn Đình Chiểu, P. Đa Kao, Q.3)</option>
+                            <select asp-for="SelectedShowroom" id="selectShowroom" class="form-select rounded-3 py-2">
+                                <option value="Showroom Quận 3 (68 Nguyễn Đình Chiểu, P. Đa Kao, Q.3, TP.HCM)">Showroom Quận 3 (68 Nguyễn Đình Chiểu, P. Đa Kao, Q.3)</option>
                                 <option value="Showroom Quận 6 (142 Hậu Giang, Phường 6, Q.6, TP.HCM)">Showroom Quận 6 (142 Hậu Giang, Phường 6, Q.6)</option>
                             </select>
                             <div class="small text-muted mt-2">
@@ -194,6 +194,7 @@
 
                         <div class="d-flex justify-content-between py-2 text-muted small border-bottom pb-3">
                             <span>Phí giao hàng:</span>
+                            <span id="shippingFeeDisplay">
                             @if (Model.Cart.ShippingFee == 0)
                             {
                                 <span class="badge bg-success-subtle text-success fw-bold">MIỄN PHÍ</span>
@@ -202,12 +203,16 @@
                             {
                                 <span class="text-dark fw-semibold">@Model.Cart.ShippingFee.ToString("N0") ₫</span>
                             }
+                            </span>
                         </div>
 
                         <div class="d-flex justify-content-between align-items-baseline py-3 my-1">
                             <span class="fw-bold fs-6 text-dark">Tổng cộng:</span>
-                            <span class="fw-bold fs-3 text-brand">@Model.Cart.GrandTotal.ToString("N0") ₫</span>
+                            <span class="fw-bold fs-3 text-brand" id="grandTotalDisplay">@Model.Cart.GrandTotal.ToString("N0") ₫</span>
                         </div>
+
+                        <!-- Trường ẩn lưu Showroom ưu tiên từ Header -->
+                        <input type="hidden" asp-for="HeaderShowroom" id="headerShowroomInput" />
 
                         <!-- Nút hoàn tất đặt hàng -->
                         <button type="submit" class="btn btn-brand w-100 py-3 rounded-pill fw-bold shadow-sm fs-6 mt-2">
@@ -236,18 +241,51 @@
         const radioShowroom = document.getElementById("radioShowroom");
         const sectionGiaoHang = document.getElementById("sectionGiaoHang");
         const sectionShowroom = document.getElementById("sectionShowroom");
+        const selectShowroom = document.getElementById("selectShowroom");
+        const headerShowroomInput = document.getElementById("headerShowroomInput");
+
+        // Đồng bộ showroom từ localStorage (Header dropdown)
+        const savedShowroom = localStorage.getItem('forher_showroom');
+        if (savedShowroom) {
+            if (headerShowroomInput) {
+                headerShowroomInput.value = savedShowroom;
+            }
+            if (selectShowroom) {
+                for (let i = 0; i < selectShowroom.options.length; i++) {
+                    if (savedShowroom.includes("Quận 6") && selectShowroom.options[i].text.includes("Quận 6")) {
+                        selectShowroom.selectedIndex = i;
+                        break;
+                    } else if (savedShowroom.includes("Quận 3") && selectShowroom.options[i].text.includes("Quận 3")) {
+                        selectShowroom.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        const subTotalVal = "@Model.Cart.SubTotal.ToString("N0") ₫";
+        const grandTotalVal = "@Model.Cart.GrandTotal.ToString("N0") ₫";
+        const standardShippingHtml = `@Html.Raw(Model.Cart.ShippingFee == 0 ? "<span class='badge bg-success-subtle text-success fw-bold'>MIỄN PHÍ</span>" : "<span class='text-dark fw-semibold'>" + Model.Cart.ShippingFee.ToString("N0") + " ₫</span>")`;
+        const freeShowroomShippingHtml = `<span class="badge bg-success-subtle text-success fw-bold">MIỄN PHÍ (Tại Showroom)</span>`;
+        const shippingFeeDisplay = document.getElementById("shippingFeeDisplay");
+        const grandTotalDisplay = document.getElementById("grandTotalDisplay");
 
         function toggleDelivery() {
             if (radioShowroom.checked) {
                 sectionGiaoHang.style.display = "none";
                 sectionShowroom.style.display = "block";
+                if (shippingFeeDisplay) shippingFeeDisplay.innerHTML = freeShowroomShippingHtml;
+                if (grandTotalDisplay) grandTotalDisplay.innerText = subTotalVal;
             } else {
                 sectionGiaoHang.style.display = "block";
                 sectionShowroom.style.display = "none";
+                if (shippingFeeDisplay) shippingFeeDisplay.innerHTML = standardShippingHtml;
+                if (grandTotalDisplay) grandTotalDisplay.innerText = grandTotalVal;
             }
         }
 
         radioGiaoHang.addEventListener("change", toggleDelivery);
         radioShowroom.addEventListener("change", toggleDelivery);
+        toggleDelivery();
     });
 </script>
